@@ -7,7 +7,7 @@ import providers from './providers'
 export function createApplication(): Promise<Application> {
   return Application.configure({ basePath: dirname(import.meta.dirname) })
     .withRouting({
-      web: ['routes/web.ts', 'routes/settings.ts', 'routes/auth.ts'],
+      web: ['routes/web.ts', 'routes/admin.ts', 'routes/settings.ts', 'routes/auth.ts'],
       console: 'routes/console.ts',
       health: '/up',
     })

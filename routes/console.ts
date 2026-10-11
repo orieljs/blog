@@ -1,4 +1,4 @@
-import { Artisan } from '@orieljs/framework'
+import { Artisan, Schedule } from '@orieljs/framework'
 import type { CommandContext } from '@orieljs/framework/contracts'
 
 const quotes = [
@@ -10,3 +10,7 @@ const quotes = [
 Artisan.command('inspire', function (this: CommandContext) {
   this.comment(quotes[Math.floor(Math.random() * quotes.length)]!)
 }).purpose('Display an inspiring quote')
+
+// Scheduled posts go live on their own (the published() scope compares with now); this tells their authors. The lock
+// keeps a slow run from overlapping the next minute's, and expires after ten minutes if a run is killed.
+Schedule.command('posts:announce').everyMinute().withoutOverlapping(10)

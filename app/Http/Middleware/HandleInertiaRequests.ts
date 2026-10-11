@@ -17,8 +17,10 @@ export class HandleInertiaRequests extends InertiaMiddleware {
         user:
           user === undefined
             ? null
-            : { id: user.id, name: user.name, email: user.email, email_verified_at: user.email_verified_at },
+            : { id: user.id, name: user.name, email: user.email, email_verified_at: user.email_verified_at, is_admin: user.is_admin },
       },
+      // The bell in the header shows this on every page.
+      unreadNotifications: user === undefined ? 0 : await user.unreadNotifications().count(),
     }
   }
 }

@@ -16,12 +16,18 @@ export default class UserFactory extends Factory<User> {
       email_verified_at: new Date(),
       password: 'password',
       remember_token: fake().lexify('??????????'),
+      is_admin: false,
     }
   }
 
   /** Indicate that the model's email address should be unverified. */
   unverified() {
     return this.state({ email_verified_at: null })
+  }
+
+  /** An admin: Gate.before lets admins do anything, and `can:admin` opens /admin. */
+  admin() {
+    return this.state({ is_admin: true })
   }
 
   /** Hashes the default password (the model has no hashed cast). */

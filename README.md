@@ -1,60 +1,142 @@
-# Oriel with React
+# Oriel Blog
 
-A new [Oriel](https://orieljs.vercel.app) application from the React starter kit: registration, login, email
-verification, password reset and profile settings. The pages are React 19 components served through Inertia
-([`@orieljs/inertia-react`](https://www.npmjs.com/package/@orieljs/inertia-react)), rendered on the server and styled
-with Tailwind CSS and the Oriel theme.
+A small, complete blog built with [Oriel](https://orieljs.vercel.app), the Laravel-style framework for TypeScript on
+Node and Bun. Readers browse, search and filter posts by tag and comment on them; authors write in Markdown with a
+preview, add a cover, and save a draft, publish now or schedule a post; a queued notification tells an author about
+each new comment (by mail and under the bell), and another when a scheduled post goes live; admins moderate posts,
+comments, tags and users in a Live admin area. Each post in the demo data describes one feature and names the file in
+this repo that implements it.
 
-## Getting started
+The public pages and the author area are React pages served through Inertia; the admin area is Live (server-rendered
+components, Oriel's Livewire).
 
-Requires Node.js 22+ (or Bun 1.2+). `create-oriel-app` installs, sets the key, migrates and builds for you; from a
-clone, run:
-
-    npm install
-    cp .env.example .env
-    node oriel key:generate
-    node oriel migrate
-    npm run build
-
-Then start the app and its server-side rendering server, each in its own terminal:
-
-    node oriel serve
-    node oriel inertia:start-ssr
-
-and open http://localhost:8000. With Bun, use `bun oriel` instead of `node oriel`, and
-`bun oriel inertia:start-ssr --runtime=bun`.
-
-While you work on the pages, run Vite's dev server next to `node oriel serve` instead of `npm run build`:
-
-    npm run dev
-
-Vite renders the pages on the server too. Right after it starts, the first pages can come back rendered in the
-browser only, while `@inertiajs/vite` warms up (it says "SSR skipped").
-
-## Mail in development
-
-`MAIL_MAILER=log` (the default in `.env`) writes every mail to the log instead of sending it:
-`storage/logs/oriel.log`, or `storage/logs/mail.log` with `MAIL_LOG_CHANNEL=mail`. The email verification link and
-the password reset link are in there. Set the `MAIL_*` variables in `.env` to send real mail.
-
-## Where things are
-
-| Path | What |
+| | |
 |---|---|
-| `resources/js/pages/` | the pages: `Auth/Login`, `Auth/Register`, `Auth/ForgotPassword`, `Auth/ResetPassword`, `Auth/VerifyEmail`, `Dashboard`, `Settings/Profile`, `Settings/Password` |
-| `resources/js/layouts/` | `AuthLayout` (the guest pages), `AppLayout` (the signed-in nav), `SettingsLayout` (the settings tabs) |
-| `resources/js/components/` | `Field`, `InputError`, `Status`, `TextLink`, `NavLink`, `DeleteUser` |
-| `resources/js/app.tsx`, `resources/js/ssr.tsx` | the browser and server entries |
-| `resources/views/app.tsx` | the root view every page is rendered into |
-| `resources/css/app.css` | Tailwind and the Oriel theme |
-| `app/Http/Controllers/` | the controllers that render the pages and handle the forms |
-| `routes/web.ts`, `routes/auth.ts`, `routes/settings.ts` | the routes |
+| ![The home page](docs/screenshots/home.png) | ![A post with its comments](docs/screenshots/post.png) |
+| ![The editor](docs/screenshots/editor.png) | ![The author's dashboard](docs/screenshots/dashboard.png) |
+| ![Notifications](docs/screenshots/notifications.png) | ![The admin's posts](docs/screenshots/admin-posts.png) |
+| ![The admin's comments](docs/screenshots/admin-comments.png) | ![The home page on a phone](docs/screenshots/home-mobile.png) |
 
-Page props are typed. `node oriel inertia:types` writes `resources/js/oriel/pages.d.ts` from the controllers, and
-`PageProps<'Auth/Login'>` reads it; `node oriel route:types` writes the route table behind `route('dashboard')` and
-`isCurrentRoute('dashboard')`. `npm run typecheck` runs both, then `tsc`.
+## Setup
+
+Requires Node.js 22+ (Bun 1.2+ also runs it). From a clone:
+
+    npm install && npm run setup && npm run dev
+
+and open http://localhost:8000. `npm run setup` creates `.env` (from `.env.example`) if there is none, sets the app
+key, **drops every table and re-seeds the database** (SQLite, `database/database.sqlite`), links the public disk and
+builds the assets. Run it again whenever you want the demo data back.
+
+`npm run dev` starts four processes together: the server, the queue worker, the scheduler and Vite. Without Vite,
+`npm start` serves the built app (`bun oriel serve` on Bun). Mail goes to the log (`storage/logs/oriel.log`), so the
+comment and "your post is live" mails, and the kit's verification and password reset links, are in there.
+
+### Demo accounts
+
+Every password is `password`.
+
+| Email | Who |
+|---|---|
+| `admin@example.com` | the admin (the Admin link in the header, `/admin`), who also wrote the tour post |
+| `mira@example.com`, `tomas@example.com`, `priya@example.com` | authors, who also comment on each other's posts |
+
+The seed has 30 posts: live ones, three drafts and three scheduled ones (the first goes live ten minutes after you
+seed, so with `npm run dev` running you can watch it appear and its author get told).
+
+### Scripts
+
+| Script | What it does |
+|---|---|
+| `npm run setup` | `.env`, the key, a fresh seeded database, `storage:link`, the build |
+| `npm run dev` | `oriel serve`, `oriel queue:work`, `oriel schedule:work` and Vite, in one terminal |
+| `npm start` | `oriel serve` (build first) |
+| `npm run build` | the client and server-rendering bundles |
+| `npm run typecheck` | writes the route and page types, then runs `tsc` on the server and the pages |
+| `npm test`, `npm run test:bun` | the feature tests on Node, on Bun |
+| `npm run test:browser` | the browser stories (Playwright) |
+
+The queue worker loads the code once: restart `npm run dev` after changing a job, a listener or a notification.
 
 ## Tests
 
-    node oriel test
-    npm run test:bun    # the same suite on Bun
+    npm test                         # Vitest on Node, SQLite in memory
+    npm run test:bun                 # the same suite on Bun
+    TEST_DB_URL=postgres://user:password@127.0.0.1:5432/blog_test npm test   # on Postgres
+
+Every route, policy, command and Live component has a feature test in `tests/Feature` that starts from an empty
+database (`RefreshDatabase`). With `TEST_DB_URL` the suite runs against that database instead (it must exist; the test
+files then run one at a time); `TEST_DB_CONNECTION=mysql` with a MySQL URL does the same on MySQL.
+
+The browser stories in `tests/Browser` serve the app on its own port and SQLite file (`database/browser.sqlite`),
+seeded fresh for each run:
+
+    npm run build
+    npm run test:browser                        # served on Node
+    BROWSER_RUNTIME=bun npm run test:browser    # served on Bun
+
+They write a post with a cover, comment and watch the author's bell, schedule a post and wait for it, moderate as an
+admin, and announce a scheduled post. Playwright needs a Chromium (`npx playwright install chromium` once).
+`SCREENSHOTS=1 npx playwright test screenshots` re-captures the screenshots above.
+
+CI (`.github/workflows/ci.yml`) runs the suite on Node 22, Node 24 and Bun, on Postgres, and the browser stories
+served on Node and on Bun.
+
+## Postgres or MySQL
+
+SQLite needs nothing installed. For Postgres (the `pg` driver is already a dependency), set in `.env`:
+
+    DB_CONNECTION=pgsql
+    DB_URL=postgres://user:password@127.0.0.1:5432/blog
+
+For MySQL, `npm install mysql2`, then `DB_CONNECTION=mysql` and a `mysql://` `DB_URL`. Then
+`node oriel migrate:fresh --seed`.
+
+## Where each feature lives
+
+| Feature | Files |
+|---|---|
+| Routes: public pages, the author area (`auth`, `verified`), a resource controller, binding by slug (`{post:slug}`) | `routes/web.ts` |
+| The admin's routes: a group with a prefix, a name prefix and `can:admin`, which Live re-checks on every update | `routes/admin.ts` |
+| Models, relations, casts, soft deletes (posts; hiding a comment) and the `published()`, `scheduled()`, `drafts()` scopes | `app/Models/Post.ts`, `app/Models/Comment.ts`, `app/Models/Tag.ts`, `app/Models/User.ts` |
+| Migrations, factories with states, the seeder and its content | `database/migrations`, `database/factories`, `database/seeders` |
+| Search and the tag filter with `when()`, `whereLike()` and `whereHas()`; pagination | `app/Http/Controllers/HomeController.ts`, `app/Http/Controllers/TagController.ts` |
+| Create, edit, delete; tags with `sync()`; draft, publish now or schedule; `this.authorize()` | `app/Http/Controllers/PostController.ts` |
+| Form requests; the cover rule (`image` reads the bytes, size, dimensions) | `app/Http/Requests/PostRequest.ts`, `app/Http/Requests/CommentRequest.ts` |
+| Policies, and `Gate.before` and `Gate.define('admin')` for admins | `app/Policies/PostPolicy.ts`, `app/Policies/CommentPolicy.ts`, `app/Providers/AppServiceProvider.ts` |
+| An observer: unique slugs on create, old covers deleted on replace and on force delete | `app/Observers/PostObserver.ts` |
+| Uploads on the public disk (`store()`, `storage:link`) | `app/Http/Controllers/PostController.ts`, `app/Facades/Storage.ts` |
+| A queued notification on two channels (mail and database), not sent when authors comment on their own post | `app/Notifications/NewComment.ts`, `app/Http/Controllers/CommentController.ts` |
+| Notifications: the list, opening one marks it read, mark all as read | `app/Http/Controllers/NotificationController.ts`, `resources/js/pages/Notifications/Index.tsx` |
+| Shared Inertia props: the user, the admin flag, the bell's unread count | `app/Http/Middleware/HandleInertiaRequests.ts`, `resources/js/components/Bell.tsx` |
+| Inertia pages typed from their controllers; the editor with its Markdown preview (no raw HTML) | `resources/js/pages`, `resources/js/components/PostForm.tsx`, `resources/js/components/Markdown.tsx` |
+| An Artisan command, scheduled every minute with `withoutOverlapping()` | `app/Console/Commands/AnnouncePosts.ts`, `routes/console.ts` |
+| An event and a queued listener that sends "your post is live" | `app/Events/PostPublished.ts`, `app/Listeners/SendPostLiveNotification.ts`, `app/Notifications/PostLive.ts` |
+| The Live admin: overview, posts (search, status filter, unpublish, delete, restore), comments (hide, restore), tags (rename in place, create, delete), users (grant or revoke admin, never your own) | `app/Live/Admin`, `resources/views/components/layouts/admin.tsx` |
+| Live lists with `WithPagination`; status messages as component state | `app/Live/Admin/Posts.tsx`, `resources/views/components/status.tsx` |
+| `/up` checks the database through a `DiagnosingHealth` listener | `app/Listeners/CheckDatabaseHealth.ts` |
+| Feature tests: `RefreshDatabase`, `actingAs()`, `assertInertia()`, `Notification.fake()`, `Storage.fake()`, `Live.test()` | `tests/Feature`, `tests/Feature/Admin` |
+| Browser stories on Node and Bun | `tests/Browser` |
+| `npm run dev` and `npm run setup` | `package.json` |
+| CI: three runtimes, Postgres, the browser | `.github/workflows/ci.yml` |
+
+**What this adds to a fresh app:** the repo has two commits. The first is the untouched output of `npm create
+oriel-app@latest blog -- --inertia=react`; the second, "Build the blog", is everything else, so `git diff HEAD~1`
+shows exactly what the blog adds.
+
+## Known limitations
+
+- Going between the React pages and `/admin` is a full page load: they are two front ends (Inertia and Live).
+- Covers are validated and stored as uploaded; nothing resizes them.
+- The admin's buttons (delete, hide, unpublish) act on one click, with no confirmation; an admin can restore posts
+  and comments, but not a deleted tag.
+- `Storage` is imported from `app/Facades/Storage.ts`, and events are fired with `event()`, until the framework's
+  facade types are fixed.
+- Tests that depend on the time move `Date` with Vitest's fake timers (there is no `travelTo()` yet).
+- There is no `queue:listen`: restart the worker after changing queued code.
+- The worker runs with `--memory=512`: its 128 MB default is below what a Node app already uses, so it would stop
+  after its first job.
+
+## License
+
+Apache-2.0; see `LICENSE` and `NOTICE`. The Oriel name and logo are not covered by the license; see
+[TRADEMARKS.md](https://github.com/orieljs/framework/blob/main/TRADEMARKS.md).

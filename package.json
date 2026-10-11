@@ -1,33 +1,41 @@
 {
   "name": "blog",
   "private": true,
+  "license": "Apache-2.0",
   "type": "module",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
+    "setup": "node -e \"require('node:fs').existsSync('.env') || require('node:fs').copyFileSync('.env.example', '.env')\" && node oriel key:generate && node oriel migrate:fresh --seed --force && node oriel storage:link && npm run build",
+    "dev": "concurrently -k -n server,queue,schedule,vite -c \"#ba94ff,#74ec5a,#deccff,#cdd4f8\" \"node oriel serve\" \"node oriel queue:work --tries=1 --memory=512\" \"node oriel schedule:work\" \"vite\"",
     "start": "node oriel serve",
     "test": "vitest run",
     "test:bun": "bun --bun vitest run",
+    "test:browser": "playwright test",
     "typecheck": "node oriel route:types && node oriel inertia:types && tsc --noEmit && tsc -p resources/js",
-    "dev": "vite",
     "build": "vite build && vite build --ssr"
   },
   "dependencies": {
     "@orieljs/framework": "^0.1.0-alpha.5",
     "@orieljs/inertia-client": "^0.1.0-alpha.5",
     "@orieljs/inertia-react": "^0.1.0-alpha.5",
+    "@orieljs/live-client": "^0.1.0-alpha.5",
+    "pg": "8.23.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "react-markdown": "10.1.0",
     "tsx": "4.23.15"
   },
   "devDependencies": {
     "@orieljs/vite": "^0.1.0-alpha.5",
+    "@playwright/test": "1.63.0",
     "@tailwindcss/vite": "4.3.3",
     "@types/node": "^24.13.6",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.1.1",
+    "concurrently": "10.0.6",
     "tailwindcss": "4.3.3",
     "typescript": "5.9.3",
     "vite": "8.3.1",
@@ -35,6 +43,7 @@
   },
   "allowScripts": {
     "esbuild": true,
-    "better-sqlite3": false
+    "better-sqlite3": false,
+    "fsevents": false
   }
 }
