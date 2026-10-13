@@ -1,5 +1,4 @@
-import { Str } from '@orieljs/framework'
-import { Storage } from '../Facades/Storage'
+import { Storage, Str } from '@orieljs/framework'
 import { Post } from '../Models/Post'
 
 /** Slugs a route under /posts/ already answers: a post titled "Create" must not hide the editor. */

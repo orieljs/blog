@@ -5,7 +5,7 @@ import Status from '@/components/Status'
 import AppLayout from '@/layouts/AppLayout'
 import { formatDate } from '@/lib/dates'
 
-export default function Index({ notifications, links, status, unreadNotifications }: PageProps<'Notifications/Index'>) {
+export default function Index({ notifications, status, unreadNotifications }: PageProps<'Notifications/Index'>) {
   const form = useForm({})
 
   const readAll = (event: FormEvent) => {
@@ -28,20 +28,20 @@ export default function Index({ notifications, links, status, unreadNotification
           ) : null}
         </div>
         <Status message={status ?? undefined} />
-        {notifications.length > 0 ? (
+        {notifications.data.length > 0 ? (
           <ul className="grid gap-3">
-            {notifications.map((notification) => (
+            {notifications.data.map((notification) => (
               <li key={notification.id} className="card flex flex-wrap items-baseline gap-x-5 gap-y-1">
                 {notification.read_at === null ? (
-                  <span className="size-2 shrink-0 self-center rounded-pill bg-glow-violet" aria-hidden="true" />
+                  <span className="size-2 shrink-0 self-center rounded-pill bg-accent" aria-hidden="true" />
                 ) : null}
                 {/* A full page load: the browser follows the redirect to the post and keeps its #comment anchor. */}
-                <a href={route('notifications.show', { notification: notification.id })} className={notification.read_at === null ? 'font-medium text-pure-white no-underline hover:text-lilac-mist' : 'text-ash no-underline hover:text-pure-white'}>
+                <a href={route('notifications.show', { notification: notification.id })} className={notification.read_at === null ? 'font-medium text-ink no-underline hover:text-accent-hover' : 'text-body no-underline hover:text-ink'}>
                   {notification.message}
                   {notification.read_at === null ? <span className="sr-only"> (unread)</span> : null}
                 </a>
                 {notification.created_at ? (
-                  <time className="ml-auto text-dim" dateTime={notification.created_at}>
+                  <time className="ml-auto text-muted" dateTime={notification.created_at}>
                     {formatDate(notification.created_at)}
                   </time>
                 ) : null}
@@ -49,9 +49,9 @@ export default function Index({ notifications, links, status, unreadNotification
             ))}
           </ul>
         ) : (
-          <p className="text-ash">You're all caught up. New comments on your posts will show up here.</p>
+          <p className="text-body">You're all caught up. New comments on your posts will show up here.</p>
         )}
-        <Paginate links={links} />
+        <Paginate links={notifications.links} />
       </div>
     </AppLayout>
   )

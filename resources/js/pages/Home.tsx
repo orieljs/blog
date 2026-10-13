@@ -5,7 +5,9 @@ import Paginate from '@/components/Paginate'
 import PostRow from '@/components/PostRow'
 import SiteLayout from '@/layouts/SiteLayout'
 
-export default function Home({ name, auth, lead, posts, links, tags, filters }: PageProps<'Home'>) {
+export default function Home({ name, auth, lead, posts, tags, filters }: PageProps<'Home'>) {
+  // On the first plain page the newest post is the lead story, so the list starts after it.
+  const list = lead === null ? posts.data : posts.data.slice(1)
   const [q, setQ] = useState(filters.q)
   const active = tags.find((tag) => tag.slug === filters.tag)
 
@@ -21,7 +23,7 @@ export default function Home({ name, auth, lead, posts, links, tags, filters }: 
       <div className="grid gap-20">
         <section className="grid gap-8">
           <h1 className="sr-only">{name}</h1>
-          <p className="max-w-intro text-intro text-ash">
+          <p className="max-w-intro text-intro text-body">
             Notes on building web apps the Laravel way, in TypeScript. Each post points at the file in this app that does what it describes.
           </p>
           <form role="search" className="flex flex-wrap items-center gap-3" onSubmit={search}>
@@ -53,24 +55,24 @@ export default function Home({ name, auth, lead, posts, links, tags, filters }: 
 
         {lead ? <LeadPost post={lead} /> : null}
 
-        {posts.length > 0 ? (
+        {list.length > 0 ? (
           <section aria-label="Posts" className="grid gap-12">
-            {posts.map((post) => (
+            {list.map((post) => (
               <PostRow key={post.id} post={post} />
             ))}
           </section>
         ) : lead ? null : filters.q ? (
-          <p className="grid gap-3 text-ash">
+          <p className="grid gap-3 text-body">
             No posts match “{filters.q}”.{' '}
             <Link href={route('home')} className="link">
               Clear the search
             </Link>
           </p>
         ) : filters.tag ? (
-          <p className="text-ash">No published posts are tagged {active?.name ?? filters.tag} yet.</p>
+          <p className="text-body">No published posts are tagged {active?.name ?? filters.tag} yet.</p>
         ) : (
           <div className="grid justify-items-start gap-5">
-            <p className="text-ash">Nothing has been published yet.</p>
+            <p className="text-body">Nothing has been published yet.</p>
             {auth.user?.email_verified_at ? (
               <Link href={route('posts.create')} className="btn">
                 Write the first post
@@ -79,7 +81,7 @@ export default function Home({ name, auth, lead, posts, links, tags, filters }: 
           </div>
         )}
 
-        <Paginate links={links} />
+        <Paginate links={posts.links} />
       </div>
     </SiteLayout>
   )

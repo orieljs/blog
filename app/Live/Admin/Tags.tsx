@@ -30,8 +30,8 @@ export default class Tags extends WithPagination(Component) {
   name = ''
   /** Each listed tag's name field, by tag id. */
   names: Record<string, string> = {}
-  /** What the last action did, for the status region. */
-  status = ''
+  /** What the last action did, for the status region: for this response only (a #private field isn't kept). */
+  #status = ''
 
   async create(): Promise<void> {
     this.name = this.name.trim()
@@ -39,7 +39,7 @@ export default class Tags extends WithPagination(Component) {
     await Tag.create({ name })
 
     this.reset('name')
-    this.status = `Created the tag “${name}”.`
+    this.#status = `Created the tag “${name}”.`
   }
 
   async rename(id: number): Promise<void> {
@@ -52,7 +52,7 @@ export default class Tags extends WithPagination(Component) {
     const previous = tag.name
     tag.name = name
     await tag.save()
-    this.status = `Renamed “${previous}” to “${name}”.`
+    this.#status = `Renamed “${previous}” to “${name}”.`
   }
 
   async delete(id: number): Promise<void> {
@@ -62,7 +62,7 @@ export default class Tags extends WithPagination(Component) {
     await tag.delete()
 
     delete this.names[id]
-    this.status = `Deleted the tag “${tag.name}”.` + (posts === 0 ? '' : ` It was on ${posts} ${posts === 1 ? 'post' : 'posts'}.`)
+    this.#status = `Deleted the tag “${tag.name}”.` + (posts === 0 ? '' : ` It was on ${posts} ${posts === 1 ? 'post' : 'posts'}.`)
   }
 
   async render() {
@@ -81,7 +81,7 @@ export default class Tags extends WithPagination(Component) {
       <div class="grid gap-8">
         <h1 class="text-heading font-semibold">Tags</h1>
 
-        <form class="field max-w-xl" o:submit="create">
+        <form class="field max-w-xl" o:submit={this.$action(this.create)}>
           <label class="label" for="name">
             New tag
           </label>
@@ -106,10 +106,10 @@ export default class Tags extends WithPagination(Component) {
           )}
         </form>
 
-        <Status message={this.status} />
+        <Status message={this.#status} />
 
         {tags.items().length === 0 ? (
-          <p class="text-dim">No tags yet. Create the first one above.</p>
+          <p class="text-muted">No tags yet. Create the first one above.</p>
         ) : (
           <ul class="grid gap-3">
             {tags.items().map((tag) => {
@@ -120,7 +120,7 @@ export default class Tags extends WithPagination(Component) {
               return (
                 <li class="card grid gap-3" o:key={`tag-${tag.id}`}>
                   {/* Type over the name and press Enter: the form submits the rename. */}
-                  <form class="flex flex-wrap gap-3" o:submit={`rename(${tag.id})`}>
+                  <form class="flex flex-wrap gap-3" o:submit={this.$action(this.rename, tag.id)}>
                     <label class="sr-only" for={id}>
                       Name of the tag {tag.name}
                     </label>
@@ -136,7 +136,7 @@ export default class Tags extends WithPagination(Component) {
                     <button type="submit" class="btn btn-secondary">
                       Rename<span class="sr-only"> the tag {tag.name}</span>
                     </button>
-                    <button type="button" class="btn btn-danger" o:click={`delete(${tag.id})`}>
+                    <button type="button" class="btn btn-danger" o:click={this.$action(this.delete, tag.id)} o:confirm={`Delete the tag “${tag.name}”? This can’t be undone.`}>
                       Delete<span class="sr-only"> the tag {tag.name}</span>
                     </button>
                   </form>
@@ -145,7 +145,7 @@ export default class Tags extends WithPagination(Component) {
                       {error}
                     </p>
                   )}
-                  <p class="text-dim">
+                  <p class="text-muted">
                     On {count} {count === 1 ? 'post' : 'posts'}, at{' '}
                     <a class="link" href={route('tags.show', { tag: tag.slug }, false)}>
                       /tags/{tag.slug}

@@ -9,7 +9,8 @@ import { logIn, oriel } from './support'
  * (after `npm run build`). Skipped otherwise, so the stories never rewrite them.
  */
 test.skip(!process.env.SCREENSHOTS, 'set SCREENSHOTS=1 to capture the README screenshots')
-test.use({ viewport: { width: 1280, height: 800 } })
+// Dark, as the README has always shown it; the light ones set their own context.
+test.use({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark' })
 
 const dir = join(import.meta.dirname, '..', '..', 'docs', 'screenshots')
 
@@ -55,8 +56,10 @@ test('the README screenshots', async ({ browser, page }) => {
     await expect(reader.getByRole('status')).toHaveText('Comment posted.')
     await context.close()
   }
-  oriel('queue:work', '--stop-when-empty', '--memory=512')
+  oriel('queue:work', '--stop-when-empty')
 
+  await page.goto('/login')
+  await shoot(page, 'login')
   await page.goto('/')
   await shoot(page, 'home')
   await page.goto(`/posts/${post.slug}`)
@@ -68,8 +71,10 @@ test('the README screenshots', async ({ browser, page }) => {
   await shoot(page, 'editor')
   await page.goto('/notifications')
   await shoot(page, 'notifications')
+  await page.goto('/settings/appearance')
+  await shoot(page, 'appearance')
 
-  const admin = await browser.newContext({ viewport: { width: 1280, height: 800 } })
+  const admin = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark' })
   const adminPage = await admin.newPage()
   await logIn(adminPage, 'admin@example.com')
   await adminPage.goto('/admin/posts')
@@ -78,9 +83,19 @@ test('the README screenshots', async ({ browser, page }) => {
   await shoot(adminPage, 'admin-comments')
   await admin.close()
 
-  const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+  const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: 'dark' })
   const phone = await mobile.newPage()
   await phone.goto('/')
   await shoot(phone, 'home-mobile')
   await mobile.close()
+
+  // The same blog in light: the home page and the admin.
+  const light = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'light' })
+  const lightPage = await light.newPage()
+  await lightPage.goto('/')
+  await shoot(lightPage, 'home-light')
+  await logIn(lightPage, 'admin@example.com')
+  await lightPage.goto('/admin/posts')
+  await shoot(lightPage, 'admin-posts-light')
+  await light.close()
 })

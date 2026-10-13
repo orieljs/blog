@@ -8,7 +8,8 @@ comments, tags and users in a Live admin area. Each post in the demo data descri
 this repo that implements it.
 
 The public pages and the author area are React pages served through Inertia; the admin area is Live (server-rendered
-components, Oriel's Livewire).
+components, Oriel's Livewire). Every page comes in light and dark: Light, Dark or System, from the switch in the header
+or Settings → Appearance.
 
 | | |
 |---|---|
@@ -16,6 +17,8 @@ components, Oriel's Livewire).
 | ![The editor](docs/screenshots/editor.png) | ![The author's dashboard](docs/screenshots/dashboard.png) |
 | ![Notifications](docs/screenshots/notifications.png) | ![The admin's posts](docs/screenshots/admin-posts.png) |
 | ![The admin's comments](docs/screenshots/admin-comments.png) | ![The home page on a phone](docs/screenshots/home-mobile.png) |
+| ![Logging in](docs/screenshots/login.png) | ![Settings → Appearance](docs/screenshots/appearance.png) |
+| ![The home page in light](docs/screenshots/home-light.png) | ![The admin's posts in light](docs/screenshots/admin-posts-light.png) |
 
 ## Setup
 
@@ -27,7 +30,7 @@ and open http://localhost:8000. `npm run setup` creates `.env` (from `.env.examp
 key, **drops every table and re-seeds the database** (SQLite, `database/database.sqlite`), links the public disk and
 builds the assets. Run it again whenever you want the demo data back.
 
-`npm run dev` starts four processes together: the server, the queue worker, the scheduler and Vite. Without Vite,
+`npm run dev` starts four processes together: the server, the queue listener, the scheduler and Vite. Without Vite,
 `npm start` serves the built app (`bun oriel serve` on Bun). Mail goes to the log (`storage/logs/oriel.log`), so the
 comment and "your post is live" mails, and the kit's verification and password reset links, are in there.
 
@@ -48,14 +51,15 @@ seed, so with `npm run dev` running you can watch it appear and its author get t
 | Script | What it does |
 |---|---|
 | `npm run setup` | `.env`, the key, a fresh seeded database, `storage:link`, the build |
-| `npm run dev` | `oriel serve`, `oriel queue:work`, `oriel schedule:work` and Vite, in one terminal |
+| `npm run dev` | `oriel serve`, `oriel queue:listen`, `oriel schedule:work` and Vite, in one terminal |
 | `npm start` | `oriel serve` (build first) |
 | `npm run build` | the client and server-rendering bundles |
 | `npm run typecheck` | writes the route and page types, then runs `tsc` on the server and the pages |
 | `npm test`, `npm run test:bun` | the feature tests on Node, on Bun |
 | `npm run test:browser` | the browser stories (Playwright) |
 
-The queue worker loads the code once: restart `npm run dev` after changing a job, a listener or a notification.
+`queue:listen` runs each job in a fresh process, so a change to a job, a listener or a notification applies to the
+next one without a restart. In production, run `oriel queue:work`, which loads the code once.
 
 ## Tests
 
@@ -104,7 +108,7 @@ For MySQL, `npm install mysql2`, then `DB_CONNECTION=mysql` and a `mysql://` `DB
 | Form requests; the cover rule (`image` reads the bytes, size, dimensions) | `app/Http/Requests/PostRequest.ts`, `app/Http/Requests/CommentRequest.ts` |
 | Policies, and `Gate.before` and `Gate.define('admin')` for admins | `app/Policies/PostPolicy.ts`, `app/Policies/CommentPolicy.ts`, `app/Providers/AppServiceProvider.ts` |
 | An observer: unique slugs on create, old covers deleted on replace and on force delete | `app/Observers/PostObserver.ts` |
-| Uploads on the public disk (`store()`, `storage:link`) | `app/Http/Controllers/PostController.ts`, `app/Facades/Storage.ts` |
+| Uploads on the public disk (`store()`, `storage:link`, the `Storage` facade) | `app/Http/Controllers/PostController.ts`, `app/Models/Post.ts` |
 | A queued notification on two channels (mail and database), not sent when authors comment on their own post | `app/Notifications/NewComment.ts`, `app/Http/Controllers/CommentController.ts` |
 | Notifications: the list, opening one marks it read, mark all as read | `app/Http/Controllers/NotificationController.ts`, `resources/js/pages/Notifications/Index.tsx` |
 | Shared Inertia props: the user, the admin flag, the bell's unread count | `app/Http/Middleware/HandleInertiaRequests.ts`, `resources/js/components/Bell.tsx` |
@@ -112,29 +116,23 @@ For MySQL, `npm install mysql2`, then `DB_CONNECTION=mysql` and a `mysql://` `DB
 | An Artisan command, scheduled every minute with `withoutOverlapping()` | `app/Console/Commands/AnnouncePosts.ts`, `routes/console.ts` |
 | An event and a queued listener that sends "your post is live" | `app/Events/PostPublished.ts`, `app/Listeners/SendPostLiveNotification.ts`, `app/Notifications/PostLive.ts` |
 | The Live admin: overview, posts (search, status filter, unpublish, delete, restore), comments (hide, restore), tags (rename in place, create, delete), users (grant or revoke admin, never your own) | `app/Live/Admin`, `resources/views/components/layouts/admin.tsx` |
-| Live lists with `WithPagination`; status messages as component state | `app/Live/Admin/Posts.tsx`, `resources/views/components/status.tsx` |
+| Live lists with `WithPagination`; deletes confirmed with `o:confirm`; typed actions with `$action()`; status messages for one response, announced again with `o:announce` | `app/Live/Admin/Posts.tsx`, `resources/views/components/status.tsx` |
+| Light, dark and System: an `appearance` cookie read before the first paint, in the React pages and the Live admin | `app/Http/Middleware/HandleAppearance.ts`, `resources/js/appearance.ts`, `resources/views/partials/appearance.tsx`, `resources/css/app.css` |
 | `/up` checks the database through a `DiagnosingHealth` listener | `app/Listeners/CheckDatabaseHealth.ts` |
-| Feature tests: `RefreshDatabase`, `actingAs()`, `assertInertia()`, `Notification.fake()`, `Storage.fake()`, `Live.test()` | `tests/Feature`, `tests/Feature/Admin` |
+| Feature tests: `RefreshDatabase`, `actingAs()`, `assertInertia()`, `Notification.fake()`, `Storage.fake()`, `travelTo()`, `Live.test()` with `assertSeeText()` | `tests/Feature`, `tests/Feature/Admin` |
 | Browser stories on Node and Bun | `tests/Browser` |
 | `npm run dev` and `npm run setup` | `package.json` |
 | CI: three runtimes, Postgres, the browser | `.github/workflows/ci.yml` |
 
-**What this adds to a fresh app:** the repo has two commits. The first is the untouched output of `npm create
-oriel-app@latest blog -- --inertia=react`; the second, "Build the blog", is everything else, so `git diff HEAD~1`
-shows exactly what the blog adds.
+**What this adds to a fresh app:** the first commit is the untouched output of `npm create oriel-app@latest blog --
+--inertia=react` (Oriel 0.1.0-alpha.5); the second, "Build the blog", is everything the blog adds, so `git diff HEAD~2
+HEAD~1` shows exactly that. The third moves it to 0.1.0-alpha.6 and its starter kit's new design.
 
 ## Known limitations
 
 - Going between the React pages and `/admin` is a full page load: they are two front ends (Inertia and Live).
 - Covers are validated and stored as uploaded; nothing resizes them.
-- The admin's buttons (delete, hide, unpublish) act on one click, with no confirmation; an admin can restore posts
-  and comments, but not a deleted tag.
-- `Storage` is imported from `app/Facades/Storage.ts`, and events are fired with `event()`, until the framework's
-  facade types are fixed.
-- Tests that depend on the time move `Date` with Vitest's fake timers (there is no `travelTo()` yet).
-- There is no `queue:listen`: restart the worker after changing queued code.
-- The worker runs with `--memory=512`: its 128 MB default is below what a Node app already uses, so it would stop
-  after its first job.
+- A deleted tag can't be restored (posts and comments can be).
 
 ## License
 

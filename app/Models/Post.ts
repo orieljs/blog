@@ -1,6 +1,5 @@
-import { Model, now, type Builder, type CastDefinition, type HasFactory } from '@orieljs/framework'
+import { Model, now, Storage, type Builder, type CastDefinition, type HasFactory } from '@orieljs/framework'
 import type PostFactory from '../../database/factories/PostFactory'
-import { Storage } from '../Facades/Storage'
 import { Comment } from './Comment'
 import { Tag } from './Tag'
 import { User } from './User'
@@ -26,7 +25,8 @@ export class Post extends Model {
   }
 
   comments() {
-    return this.hasMany(Comment)
+    // Each comment loaded through its post knows that post, so CommentPolicy needn't query it again.
+    return this.hasMany(Comment).chaperone()
   }
 
   /** Live posts. The date is compared with now, so a scheduled post appears on time without a job. */

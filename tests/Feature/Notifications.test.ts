@@ -1,13 +1,14 @@
 import { randomUUID } from 'node:crypto'
-import { RefreshDatabase } from '@orieljs/framework/testing'
-import { afterEach, expect, test, vi } from 'vitest'
+import { DB } from '@orieljs/framework'
+import { RefreshDatabase, travelBack, travelTo } from '@orieljs/framework/testing'
+import { afterEach, expect, test } from 'vitest'
 import { User } from '../../app/Models/User'
 import { TestCase } from '../TestCase'
 
 const t = TestCase.boot({ uses: [RefreshDatabase] })
 
 afterEach(() => {
-  vi.useRealTimers()
+  travelBack()
 })
 
 /** A stored notification, as the database channel writes one. Returns its id. */
@@ -46,25 +47,25 @@ test('guests are sent to log in', async () => {
 })
 
 test('the notifications page lists what the bell counts, newest first, read or not', async () => {
-  vi.useFakeTimers({ now: new Date('2026-10-10T09:00:00Z'), toFake: ['Date'] })
+  travelTo(new Date('2026-10-10T09:00:00Z'))
   const user = await User.factory().create()
   await notify(user, { message: 'Older', read: true })
-  vi.setSystemTime(new Date('2026-10-10T10:00:00Z'))
+  travelTo(new Date('2026-10-10T10:00:00Z'))
   await notify(user, { message: 'Newer' })
   await notify(await User.factory().create(), { message: 'Someone else’s' })
-  vi.useRealTimers()
+  travelBack()
 
   ;(await t.actingAs(user).get('/notifications')).assertOk().assertInertia((page) =>
     page
       .component('Notifications/Index')
-      .count('notifications', 2)
-      .where('notifications.0.message', 'Newer')
-      .where('notifications.0.read_at', null)
-      .where('notifications.0.created_at', '2026-10-10T10:00:00.000Z')
-      .where('notifications.1.message', 'Older')
-      .whereNotNull('notifications.1.read_at')
-      .missing('notifications.0.data')
-      .missing('notifications.0.url')
+      .count('notifications.data', 2)
+      .where('notifications.data.0.message', 'Newer')
+      .where('notifications.data.0.read_at', null)
+      .where('notifications.data.0.created_at', '2026-10-10T10:00:00.000Z')
+      .where('notifications.data.1.message', 'Older')
+      .whereNotNull('notifications.data.1.read_at')
+      .missing('notifications.data.0.data')
+      .missing('notifications.data.0.url')
       .where('unreadNotifications', 1),
   )
 })
@@ -73,8 +74,8 @@ test('fifteen a page', async () => {
   const user = await User.factory().create()
   for (let n = 0; n < 16; n++) await notify(user)
 
-  ;(await t.actingAs(user).get('/notifications')).assertInertia((page) => page.count('notifications', 15).count('links', 4))
-  ;(await t.actingAs(user).get('/notifications?page=2')).assertInertia((page) => page.count('notifications', 1))
+  ;(await t.actingAs(user).get('/notifications')).assertInertia((page) => page.count('notifications.data', 15).count('notifications.links', 4))
+  ;(await t.actingAs(user).get('/notifications?page=2')).assertInertia((page) => page.count('notifications.data', 1))
 })
 
 test('Mark all as read clears the count, for this user only', async () => {
@@ -89,7 +90,7 @@ test('Mark all as read clears the count, for this user only', async () => {
   expect(await user.unreadNotifications().count()).toBe(0)
   expect(await other.unreadNotifications().count()).toBe(1)
   ;(await t.actingAs(user).get('/notifications')).assertInertia((page) =>
-    page.where('unreadNotifications', 0).where('status', 'All notifications marked as read.').whereNotNull('notifications.0.read_at'),
+    page.where('unreadNotifications', 0).where('status', 'All notifications marked as read.').whereNotNull('notifications.data.0.read_at'),
   )
 })
 
@@ -113,4 +114,26 @@ test("someone else's notification is a 404, and stays unread", async () => {
   ;(await t.actingAs(user).get('/notifications/not-a-uuid')).assertNotFound()
 
   expect(await other.unreadNotifications().count()).toBe(1)
+})
+
+test('an id that is not a UUID is a 404 before any query on the notifications', async () => {
+  const user = await User.factory().create()
+  await notify(user)
+  t.actingAs(user)
+
+  DB.enableQueryLog()
+  DB.flushQueryLog()
+  ;(await t.get('/notifications/not-a-uuid')).assertNotFound()
+  const queries = DB.getQueryLog().map((logged) => logged.query)
+  DB.disableQueryLog()
+
+  expect(queries.filter((sql) => sql.includes('notifications'))).toEqual([])
+})
+
+test('a UUID written in capitals opens the same notification, on every database', async () => {
+  const user = await User.factory().create()
+  const id = await notify(user)
+
+  ;(await t.actingAs(user).get(`/notifications/${id.toUpperCase()}`)).assertRedirect('/posts/hello#comment-1')
+  expect(await user.unreadNotifications().count()).toBe(0)
 })

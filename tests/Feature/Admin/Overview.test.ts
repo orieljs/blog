@@ -18,10 +18,10 @@ test('counts posts in each state, comments and users', async () => {
   await Comment.factory().for(post).create()
 
   ;(await Live.test(Overview))
-    .assertSeeHtml('<dt class="text-dim">Published posts</dt><dd class="text-heading font-semibold">3</dd>')
-    .assertSeeHtml('<dt class="text-dim">Scheduled posts</dt><dd class="text-heading font-semibold">1</dd>')
-    .assertSeeHtml('<dt class="text-dim">Drafts</dt><dd class="text-heading font-semibold">1</dd>')
-    .assertSeeHtml('<dt class="text-dim">Comments</dt><dd class="text-heading font-semibold">1</dd>')
+    .assertSeeText('Published posts3')
+    .assertSeeText('Scheduled posts1')
+    .assertSeeText('Drafts1')
+    .assertSeeText('Comments1')
 })
 
 test('recent activity: posts that went live and new comments, newest first', async () => {

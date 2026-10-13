@@ -1,5 +1,7 @@
 import { config, csrfField, request, route, vite, type Renderable } from '@orieljs/framework'
 import type { User } from '../../../../app/Models/User'
+import AppearanceScript, { appearanceClass } from '../../partials/appearance'
+import AppearanceSwitch from '../appearance-switch'
 import NavLink from '../nav-link'
 
 /** The admin pages, in the nav's order. */
@@ -26,10 +28,11 @@ export default function AdminLayout({ title, children }: AdminLayoutProps) {
   const user = request().user<User>()
 
   return (
-    <html lang="en">
+    <html lang="en" class={appearanceClass()}>
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <AppearanceScript />
         <title>{title ? `${title} – Admin – ${appName}` : `Admin – ${appName}`}</title>
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         {vite(['resources/css/app.css', 'resources/js/admin.ts'])}
@@ -45,10 +48,11 @@ export default function AdminLayout({ title, children }: AdminLayoutProps) {
             <a href={route('home', undefined, false)} class="nav-link">
               View site
             </a>
-            <span class="ml-auto text-dim">{user?.name}</span>
+            <span class="ml-auto text-muted">{user?.name}</span>
+            <AppearanceSwitch icons />
             <form method="post" action={route('logout', undefined, false)}>
               {csrfField()}
-              <button type="submit" class="btn btn-secondary">
+              <button type="submit" class="nav-link">
                 Log out
               </button>
             </form>

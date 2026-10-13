@@ -20,6 +20,8 @@ test('an admin hides a comment and restores it, and each change is announced', a
   const hideIt = page.getByRole('button', { name: `Hide comment by ${subject}`, exact: true })
   const before = await hideIt.count()
 
+  // Hide asks first (o:confirm); accept it.
+  page.once('dialog', (dialog) => dialog.accept())
   await hide.click()
   await expect(status).toHaveText(`Hid the comment by ${subject}.`)
   await expect(hideIt).toHaveCount(before - 1)

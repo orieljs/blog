@@ -11,7 +11,7 @@ import { failOnConsoleErrors, logIn, oriel } from './support'
  * storage/logs/oriel.log.
  */
 function workTheQueue(): string {
-  const worker = spawnSync(runtime, ['oriel', 'queue:work', '--stop-when-empty', '--memory=512'], {
+  const worker = spawnSync(runtime, ['oriel', 'queue:work', '--stop-when-empty'], {
     cwd: join(import.meta.dirname, '..', '..'),
     env: { ...env, MAIL_MAILER: 'log', MAIL_LOG_CHANNEL: 'stderr' },
     encoding: 'utf8',

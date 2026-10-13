@@ -34,7 +34,7 @@ export default class Overview extends Component {
         <dl class="grid grid-cols-2 gap-5 sm:grid-cols-3">
           {counts.map((count) => (
             <div class="card grid gap-1">
-              <dt class="text-dim">{count.label}</dt>
+              <dt class="text-muted">{count.label}</dt>
               <dd class="text-heading font-semibold">{count.value}</dd>
             </div>
           ))}
@@ -45,13 +45,13 @@ export default class Overview extends Component {
             Recent activity
           </h2>
           {activity.length === 0 ? (
-            <p class="text-dim">Nothing has happened yet. Posts going live and new comments show up here.</p>
+            <p class="text-muted">Nothing has happened yet. Posts going live and new comments show up here.</p>
           ) : (
             <ul class="grid gap-3">
               {activity.map((item) => (
                 <li class="card grid gap-1">
                   <p>{item.text}</p>
-                  <p class="text-dim">
+                  <p class="text-muted">
                     <DateTime value={item.at} />
                   </p>
                 </li>

@@ -12,8 +12,8 @@ export default class Comments extends WithPagination(Component) {
   static override title = 'Comments'
 
   filter: Filter = 'visible'
-  /** What the last action did, for the status region. */
-  status = ''
+  /** What the last action did, for the status region: for this response only (a #private field isn't kept). */
+  #status = ''
 
   async updatedFilter(): Promise<void> {
     await this.resetPage()
@@ -23,14 +23,14 @@ export default class Comments extends WithPagination(Component) {
     const comment = await Comment.findOrFail(id)
     await comment.delete()
 
-    this.status = `Hid the comment by ${await subjectOf(comment)}.`
+    this.#status = `Hid the comment by ${await subjectOf(comment)}.`
   }
 
   async restore(id: number): Promise<void> {
     const comment = await Comment.onlyTrashed().findOrFail(id)
     await comment.restore()
 
-    this.status = `Restored the comment by ${await subjectOf(comment)}.`
+    this.#status = `Restored the comment by ${await subjectOf(comment)}.`
   }
 
   async render() {
@@ -58,10 +58,10 @@ export default class Comments extends WithPagination(Component) {
           </select>
         </div>
 
-        <Status message={this.status} />
+        <Status message={this.#status} />
 
         {comments.items().length === 0 ? (
-          <p class="text-dim">
+          <p class="text-muted">
             {this.filter === 'hidden' ? 'No hidden comments. A comment you hide waits here until you restore it.' : 'No comments yet. Readers comment on published posts.'}
           </p>
         ) : (
@@ -72,8 +72,8 @@ export default class Comments extends WithPagination(Component) {
               const title = post?.title ?? 'a deleted post'
               return (
                 <li class="card grid gap-3" o:key={`comment-${comment.id}`}>
-                  <p class="text-dim">
-                    <span class="font-medium text-pure-white">{writer}</span> on{' '}
+                  <p class="text-muted">
+                    <span class="font-medium text-ink">{writer}</span> on{' '}
                     {post && !post.trashed() && !comment.trashed() ? (
                       <a class="link" href={`${route('posts.show', { post: post.slug }, false)}#comment-${comment.id}`}>
                         “{title}”
@@ -84,14 +84,14 @@ export default class Comments extends WithPagination(Component) {
                     ,{' '}
                     {comment.created_at ? <DateTime value={comment.created_at} /> : null}
                   </p>
-                  <p class="whitespace-pre-line text-smoke">{comment.body}</p>
+                  <p class="whitespace-pre-line text-smoke-text">{comment.body}</p>
                   <div>
                     {comment.trashed() ? (
-                      <button type="button" class="btn" o:click={`restore(${comment.id})`}>
+                      <button type="button" class="btn" o:click={this.$action(this.restore, comment.id)}>
                         Restore<span class="sr-only"> the comment by {writer} on “{title}”</span>
                       </button>
                     ) : (
-                      <button type="button" class="btn btn-danger" o:click={`hide(${comment.id})`}>
+                      <button type="button" class="btn btn-danger" o:click={this.$action(this.hide, comment.id)} o:confirm="Hide this comment?">
                         Hide comment<span class="sr-only"> by {writer} on “{title}”</span>
                       </button>
                     )}

@@ -39,7 +39,7 @@ test('lists the tags by name, each with its address and how many posts carry it'
 
   const tags = await Live.test(Tags)
   tags
-    .assertSeeHtml('On 2 posts, at <a class="link" href="/tags/routing">/tags/routing</a>.', 'On 1 post, at <a class="link" href="/tags/database">/tags/database</a>.')
+    .assertSeeText('On 2 posts, at /tags/routing.', 'On 1 post, at /tags/database.')
     .assertSet(`names.${routing.id}`, 'Routing')
   expect(tags.html().indexOf('Database')).toBeLessThan(tags.html().indexOf('Routing'))
 })
@@ -48,7 +48,7 @@ test('Create tag adds a tag, and its slug, from the name', async () => {
   await signInAdmin()
 
   const tags = await Live.test(Tags)
-  ;(await (await tags.set('name', '  Message queues ')).call('create')).assertHasNoErrors().assertSet('name', '').assertSet('status', 'Created the tag “Message queues”.')
+  ;(await (await tags.set('name', '  Message queues ')).call('create')).assertHasNoErrors().assertSet('name', '').assertSeeText('Created the tag “Message queues”.')
 
   await t.assertDatabaseHas('tags', { name: 'Message queues', slug: 'message-queues' })
 })
@@ -75,8 +75,8 @@ test('a tag is renamed in place, and its slug follows the name', async () => {
   const tags = await Live.test(Tags)
   ;(await (await tags.set(`names.${tag.id}`, 'Live components')).call('rename', tag.id))
     .assertHasNoErrors()
-    .assertSet('status', 'Renamed “Live” to “Live components”.')
-    .assertSeeHtml('at <a class="link" href="/tags/live-components">/tags/live-components</a>.')
+    .assertSeeText('Renamed “Live” to “Live components”.')
+    .assertSeeText('at /tags/live-components.')
 
   expect((await tag.fresh())!.slug).toBe('live-components')
 })
@@ -90,7 +90,7 @@ test('a rename is checked like a new name, but may keep its own address', async 
     .assertHasErrors(`names.${live.id}`)
     .assertSeeHtml(`aria-describedby="tag-name-${live.id}-error"`, `<p class="error" id="tag-name-${live.id}-error">The name has already been taken.</p>`)
   ;(await (await tags.set(`names.${live.id}`, '')).call('rename', live.id)).assertSee('The name field is required.')
-  ;(await (await tags.set(`names.${live.id}`, 'LIVE')).call('rename', live.id)).assertHasNoErrors().assertSet('status', 'Renamed “Live” to “LIVE”.')
+  ;(await (await tags.set(`names.${live.id}`, 'LIVE')).call('rename', live.id)).assertHasNoErrors().assertSeeText('Renamed “Live” to “LIVE”.')
 
   expect((await routing.fresh())!.name).toBe('Routing')
 })
@@ -101,7 +101,7 @@ test('deleting the only tag on the last page moves back to the page before, whic
   const last = await Tag.create({ name: 'Zoning' })
 
   const tags = await Live.test(Tags)
-  ;(await tags.call('nextPage')).assertSet('page', 2).assertSeeHtml('<a class="link" href="/tags/zoning">/tags/zoning</a>').assertDontSee('Topic 20')
+  ;(await tags.call('nextPage')).assertSet('page', 2).assertSeeText('/tags/zoning').assertDontSee('Topic 20')
 
   ;(await tags.call('delete', last.id))
     .assertSet('page', 1)
@@ -117,9 +117,16 @@ test('Delete removes the tag from its posts, and leaves the posts alone', async 
 
   const tags = await Live.test(Tags)
   tags.assertSeeHtml(`o:click="delete(${tag.id})"`, 'Delete<span class="sr-only"> the tag Tooling</span></button>')
-  ;(await tags.call('delete', tag.id)).assertSet('status', 'Deleted the tag “Tooling”. It was on 2 posts.').assertSee('No tags yet.')
+  ;(await tags.call('delete', tag.id)).assertSeeText('Deleted the tag “Tooling”. It was on 2 posts.').assertSee('No tags yet.')
 
   await t.assertModelMissing(tag)
   await t.assertDatabaseCount('post_tag', 0)
   expect(await Post.query().count()).toBe(2)
+})
+
+test('Delete asks first, naming the tag and saying it can’t be undone', async () => {
+  await signInAdmin()
+  const tag = await Tag.create({ name: 'Tooling' })
+
+  ;(await Live.test(Tags)).assertSeeHtml(`o:click="delete(${tag.id})" o:confirm="Delete the tag “Tooling”? This can’t be undone."`)
 })

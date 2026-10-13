@@ -34,9 +34,9 @@ export default function Comments({ post, comments, status }: { post: { slug: str
           {comments.map((comment) => (
             <li key={comment.id} id={`comment-${comment.id}`} className="card grid gap-2">
               <p className="flex flex-wrap items-baseline gap-3">
-                <span className="font-medium text-pure-white">{comment.author.name}</span>
+                <span className="font-medium text-ink">{comment.author.name}</span>
                 {comment.created_at ? (
-                  <time className="text-dim" dateTime={comment.created_at}>
+                  <time className="text-muted" dateTime={comment.created_at}>
                     {formatDate(comment.created_at)}
                   </time>
                 ) : null}
@@ -46,15 +46,15 @@ export default function Comments({ post, comments, status }: { post: { slug: str
                   </button>
                 ) : null}
               </p>
-              <p className="whitespace-pre-line text-smoke">{comment.body}</p>
+              <p className="whitespace-pre-line text-smoke-text">{comment.body}</p>
             </li>
           ))}
         </ol>
       ) : (
-        <p className="text-ash">No comments yet.</p>
+        <p className="text-body">No comments yet.</p>
       )}
       {auth.user === null ? (
-        <p className="text-ash">
+        <p className="text-body">
           <Link href={route('login')} className="link">
             Log in
           </Link>{' '}
@@ -62,7 +62,7 @@ export default function Comments({ post, comments, status }: { post: { slug: str
         </p>
       ) : auth.user.email_verified_at === null ? (
         <>
-          <p className="text-ash">
+          <p className="text-body">
             <Link href={route('verification.notice')} className="link">
               Verify your email address
             </Link>{' '}

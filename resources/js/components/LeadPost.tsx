@@ -14,11 +14,11 @@ export default function LeadPost({ post }: { post: PostSummary }) {
       <div className="grid gap-5">
         <TagList tags={post.tags} />
         <h2 className="text-heading-lg font-semibold">
-          <Link href={route('posts.show', { post: post.slug })} className="text-pure-white no-underline hover:text-lilac-mist">
+          <Link href={route('posts.show', { post: post.slug })} className="text-ink no-underline hover:text-accent-hover">
             {post.title}
           </Link>
         </h2>
-        <p className="text-intro text-ash">{post.excerpt}</p>
+        <p className="text-intro text-body">{post.excerpt}</p>
         <Byline author={post.author.name} date={post.published_at} strong />
       </div>
     </article>

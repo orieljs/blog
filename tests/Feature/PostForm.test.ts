@@ -1,7 +1,6 @@
-import { Storage as StorageFacade } from '@orieljs/framework'
-import { FakeFile, RefreshDatabase } from '@orieljs/framework/testing'
-import { afterEach, expect, test, vi } from 'vitest'
-import { Storage } from '../../app/Facades/Storage'
+import { Storage } from '@orieljs/framework'
+import { FakeFile, RefreshDatabase, travelBack, travelTo } from '@orieljs/framework/testing'
+import { afterEach, expect, test } from 'vitest'
 import { Post } from '../../app/Models/Post'
 import { Tag } from '../../app/Models/Tag'
 import { User } from '../../app/Models/User'
@@ -10,7 +9,7 @@ import { TestCase } from '../TestCase'
 const t = TestCase.boot({ uses: [RefreshDatabase] })
 
 afterEach(() => {
-  vi.useRealTimers()
+  travelBack()
 })
 
 const post = (overrides: Record<string, unknown> = {}) => ({
@@ -37,7 +36,7 @@ test('the editor offers every tag, by name', async () => {
 })
 
 test('Save draft stores a post with no date, its tags and its cover, written by whoever is logged in', async () => {
-  const disk = StorageFacade.fake('public')
+  const disk = Storage.fake('public')
   const [author, someoneElse] = [await User.factory().create(), await User.factory().create()]
   const [queues, testing] = [await Tag.factory().create({ name: 'Queues' }), await Tag.factory().create({ name: 'Testing' })]
 
@@ -56,7 +55,7 @@ test('Save draft stores a post with no date, its tags and its cover, written by 
 
 test('Publish now publishes at once, for posts:announce to tell the author', async () => {
   const at = new Date('2026-10-10T12:00:00Z')
-  vi.useFakeTimers({ now: at, toFake: ['Date'] })
+  travelTo(at)
   const author = await User.factory().create()
 
   ;(await t.actingAs(author).post('/posts', post({ action: 'publish' }))).assertRedirect('/dashboard').assertSessionHas('status', 'Post published.')
@@ -103,7 +102,7 @@ test('a post needs a title, an excerpt, a body and a known action', async () => 
 })
 
 test('a cover must be a real JPEG, PNG or WebP of at least 800 × 400 pixels and at most 2 MB', async () => {
-  const disk = StorageFacade.fake('public')
+  const disk = Storage.fake('public')
   const author = await User.factory().create()
   const rejected = [
     FakeFile.image('small.jpg', 799, 400),
@@ -140,7 +139,7 @@ test("an admin who saves someone else's post goes back to the admin's posts, whe
   ;(await t.actingAs(await User.factory().admin().create()).post(`/posts/${target.id}`, post({ _method: 'put', title: 'Theirs', action: 'publish' })))
     .assertRedirect('/admin/posts')
     .assertSessionHas('status', 'Saved “Theirs”.')
-  ;(await t.get('/admin/posts')).assertOk().assertSee('role="status">Saved “Theirs”.</p>', false)
+  ;(await t.get('/admin/posts')).assertOk().assertSee('role="status" o:announce>Saved “Theirs”.</p>', false)
 })
 
 test('the editor opens with the post as it is', async () => {
@@ -180,7 +179,7 @@ test('an update is a POST with _method put: it saves the fields and tags, and ke
 })
 
 test('a new cover replaces the old one, whose file is deleted', async () => {
-  const disk = StorageFacade.fake('public')
+  const disk = Storage.fake('public')
   const author = await User.factory().create()
   await disk.put('covers/old.png', 'old')
   const target = await Post.factory().for(author, 'author').create({ cover_path: 'covers/old.png' })
@@ -211,7 +210,7 @@ test('saving a live post keeps its date and its announcement; unpublishing clear
 
 test('a scheduled post published now goes live at once; a live post scheduled again waits, to be announced again', async () => {
   const at = new Date('2026-10-10T12:00:00Z')
-  vi.useFakeTimers({ now: at, toFake: ['Date'] })
+  travelTo(at)
   const author = await User.factory().create()
   const scheduled = await Post.factory().for(author, 'author').scheduled().create()
   const live = await Post.factory().for(author, 'author').create({ published_at: new Date('2026-10-01T08:00:00Z'), announced_at: new Date('2026-10-01T08:00:00Z') })
@@ -227,7 +226,7 @@ test('a scheduled post published now goes live at once; a live post scheduled ag
 })
 
 test('deleting a post soft-deletes it and keeps its cover, so an admin can restore it', async () => {
-  const disk = StorageFacade.fake('public')
+  const disk = Storage.fake('public')
   await disk.put('covers/keep.png', 'keep')
   const author = await User.factory().create()
   const target = await Post.factory().for(author, 'author').create({ cover_path: 'covers/keep.png' })

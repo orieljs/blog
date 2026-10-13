@@ -16,7 +16,7 @@ export function postSummary(post: Post) {
     cover_url: post.cover_url,
     published_at: post.published_at,
     author: { name: post.getRelation('author')!.name },
-    tags: post.getRelation('tags').all().map((tag) => ({ name: tag.name, slug: tag.slug })),
+    tags: post.getRelation('tags').map((tag) => ({ name: tag.name, slug: tag.slug })),
   }
 }
 
@@ -34,15 +34,14 @@ export class HomeController extends Controller {
       .paginate(10)
     posts.withQueryString()
 
-    const summaries = posts.items().map(postSummary)
-    // The first page of the plain list opens with the newest post as the lead story.
-    const lead = posts.onFirstPage() && q === '' && tag === '' ? (summaries.shift() ?? null) : null
+    const page = posts.through(postSummary)
+    // The first page of the plain list opens with the newest post as the lead story; the list then starts after it.
+    const lead = page.onFirstPage() && q === '' && tag === '' ? (page.items()[0] ?? null) : null
 
     return inertia('Home', {
       lead,
-      posts: summaries,
-      links: posts.linkCollection(),
-      tags: (await Tag.query().orderBy('name').get()).all().map((item) => ({ name: item.name, slug: item.slug })),
+      posts: page,
+      tags: (await Tag.query().orderBy('name').get()).map((item) => ({ name: item.name, slug: item.slug })),
       filters: { q, tag },
     })
   }

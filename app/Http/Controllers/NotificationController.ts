@@ -8,21 +8,23 @@ export class NotificationController extends Controller {
     const notifications = await request().user<User>()!.notifications().paginate(15)
 
     return inertia('Notifications/Index', {
-      notifications: notifications.items().map((notification) => ({
+      notifications: notifications.through((notification) => ({
         id: notification.id,
         // Every notification stores NotificationData: one sentence, and where it leads.
         message: String(notification.data.message),
         read_at: notification.read_at,
         created_at: notification.created_at,
       })),
-      links: notifications.linkCollection(),
       status: request().session().get<string | null>('status', null),
     })
   }
 
-  /** Open a notification: mark it read and go where it leads. Only the user's own are found; others are a 404. */
+  /**
+   * Open a notification: mark it read and go where it leads. Only the user's own are found; others are a 404. Ids are
+   * stored in lower case; Postgres's uuid column ignores case but SQLite's text doesn't, so the id is lowered first.
+   */
   async show(id: string) {
-    const notification = await request().user<User>()!.notifications().findOrFail(id)
+    const notification = await request().user<User>()!.notifications().findOrFail(id.toLowerCase())
     await notification.markAsRead()
 
     return redirect(String(notification.data.url))

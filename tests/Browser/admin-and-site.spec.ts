@@ -33,6 +33,8 @@ test('a comment the admin hides leaves the post page, and comes back with Restor
   await expect(page.locator(`#comment-${row.id}`)).toBeVisible()
 
   await page.goto('/admin/comments')
+  // Hide asks first (o:confirm); accept it.
+  page.once('dialog', (dialog) => dialog.accept())
   await page.locator(`li[o\\:key="comment-${row.id}"]`).getByRole('button', { name: /^Hide comment/ }).click()
   await expect(page.getByRole('status')).toHaveText(/^Hid the comment by /)
   await page.goto(`/posts/${row.slug}`)
@@ -57,7 +59,7 @@ test("a scheduled post's author hears it is live under the bell, and the link op
   db.prepare(`update posts set published_at = datetime('now', '-1 minute') where id = ?`).run(post.id)
   db.close()
   oriel('posts:announce')
-  oriel('queue:work', '--stop-when-empty', '--memory=512')
+  oriel('queue:work', '--stop-when-empty')
 
   failOnConsoleErrors(page)
   await logIn(page, post.email)

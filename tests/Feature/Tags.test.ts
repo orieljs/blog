@@ -24,11 +24,11 @@ test("a tag's page lists its published posts, newest first", async () => {
     page
       .component('Tags/Show')
       .where('tag', { name: 'Queues', slug: 'queues' })
-      .count('posts', 2)
-      .where('posts.0.title', 'Newer')
-      .where('posts.0.author', { name: 'Priya Raman' })
-      .where('posts.0.tags', [{ name: 'Queues', slug: 'queues' }, { name: 'Testing', slug: 'testing' }])
-      .where('posts.1.title', 'Older'),
+      .count('posts.data', 2)
+      .where('posts.data.0.title', 'Newer')
+      .where('posts.data.0.author', { name: 'Priya Raman' })
+      .where('posts.data.0.tags', [{ name: 'Queues', slug: 'queues' }, { name: 'Testing', slug: 'testing' }])
+      .where('posts.data.1.title', 'Older'),
   )
 })
 
@@ -36,13 +36,13 @@ test('ten posts a page', async () => {
   const tag = await Tag.factory().create({ name: 'Database' })
   for (let day = 1; day <= 11; day++) await (await Post.factory().create({ published_at: daysAgo(day) })).tags().sync([tag.id])
 
-  ;(await t.get('/tags/database')).assertInertia((page) => page.count('posts', 10).count('links', 4))
-  ;(await t.get('/tags/database?page=2')).assertInertia((page) => page.count('posts', 1))
+  ;(await t.get('/tags/database')).assertInertia((page) => page.count('posts.data', 10).count('posts.links', 4))
+  ;(await t.get('/tags/database?page=2')).assertInertia((page) => page.count('posts.data', 1))
 })
 
 test('a tag with no published posts has an empty list; an unknown tag is a 404', async () => {
   await Tag.factory().create({ name: 'Live' })
 
-  ;(await t.get('/tags/live')).assertOk().assertInertia((page) => page.count('posts', 0))
+  ;(await t.get('/tags/live')).assertOk().assertInertia((page) => page.count('posts.data', 0))
   ;(await t.get('/tags/nope')).assertNotFound()
 })

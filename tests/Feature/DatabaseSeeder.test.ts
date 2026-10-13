@@ -1,4 +1,4 @@
-import { Storage as StorageFacade } from '@orieljs/framework'
+import { Storage } from '@orieljs/framework'
 import { RefreshDatabase } from '@orieljs/framework/testing'
 import { expect, test } from 'vitest'
 import { Comment } from '../../app/Models/Comment'
@@ -10,7 +10,7 @@ import { TestCase } from '../TestCase'
 const t = TestCase.boot({ uses: [RefreshDatabase] })
 
 test('the seeder creates the demo accounts, posts in every state, tags, covers and comments', async () => {
-  const disk = StorageFacade.fake('public')
+  const disk = Storage.fake('public')
 
   await t.runSeeder()
 

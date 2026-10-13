@@ -1,4 +1,4 @@
-import { Command, event, now } from '@orieljs/framework'
+import { Command, Event, now } from '@orieljs/framework'
 import { PostPublished } from '../../Events/PostPublished'
 import { Post } from '../../Models/Post'
 
@@ -17,7 +17,7 @@ export class AnnouncePosts extends Command {
       post.announced_at = now()
       await post.save()
 
-      await event(new PostPublished(post))
+      await Event.dispatch(new PostPublished(post))
     }
 
     const count = posts.count()

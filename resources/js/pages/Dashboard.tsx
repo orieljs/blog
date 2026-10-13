@@ -22,16 +22,16 @@ function Group({ id, title, posts }: { id: string; title: string; posts: Row[] }
   return (
     <section aria-labelledby={id} className="grid gap-5">
       <h2 id={id} className="text-heading-sm font-semibold">
-        {title} <span className="font-normal text-dim">{posts.length}</span>
+        {title} <span className="font-normal text-muted">{posts.length}</span>
       </h2>
       <ul className="grid gap-3">
         {posts.map((post) => (
           <li key={post.id} className="card flex flex-wrap items-center gap-x-5 gap-y-2">
             <div className="grid gap-1">
-              <Link href={route('posts.show', { post: post.slug })} className="font-medium text-pure-white no-underline hover:text-lilac-mist">
+              <Link href={route('posts.show', { post: post.slug })} className="font-medium text-ink no-underline hover:text-accent-hover">
                 {post.title}
               </Link>
-              <p className="text-dim">{when(post)}</p>
+              <p className="text-muted">{when(post)}</p>
             </div>
             <div className="ml-auto flex items-center gap-5">
               {post.can.update ? (
@@ -65,7 +65,7 @@ export default function Dashboard({ drafts, scheduled, published, status }: Page
         </div>
         {empty ? (
           <div className="grid justify-items-start gap-5">
-            <p className="text-ash">You haven't written anything yet.</p>
+            <p className="text-body">You haven't written anything yet.</p>
             <Link href={route('posts.create')} className="btn">
               Write a post
             </Link>

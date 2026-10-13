@@ -10,8 +10,7 @@ export class TagController extends Controller {
 
     return inertia('Tags/Show', {
       tag: { name: tag.name, slug: tag.slug },
-      posts: posts.items().map(postSummary),
-      links: posts.linkCollection(),
+      posts: posts.through(postSummary),
     })
   }
 }

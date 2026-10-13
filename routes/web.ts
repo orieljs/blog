@@ -24,8 +24,7 @@ Route.middleware('auth').group(() => {
 
   Route.get('/notifications', [NotificationController, 'index']).name('notifications.index')
   Route.post('/notifications/read-all', [NotificationController, 'readAll']).name('notifications.read-all')
-  // Notification ids are UUIDs (a uuid column on Postgres), so anything else is a 404 before a query.
   Route.get('/notifications/{notification}', [NotificationController, 'show'])
-    .where('notification', '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}')
+    .whereUuid('notification')
     .name('notifications.show')
 })

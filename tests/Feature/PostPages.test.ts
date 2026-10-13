@@ -1,7 +1,6 @@
-import { DB } from '@orieljs/framework'
+import { DB, Storage } from '@orieljs/framework'
 import { RefreshDatabase } from '@orieljs/framework/testing'
 import { expect, test } from 'vitest'
-import { Storage } from '../../app/Facades/Storage'
 import { Comment } from '../../app/Models/Comment'
 import { Post } from '../../app/Models/Post'
 import { Tag } from '../../app/Models/Tag'

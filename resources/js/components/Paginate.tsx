@@ -15,7 +15,7 @@ export default function Paginate({ links }: { links: PaginationLink[] }) {
         {links.map((link, index) => (
           <li key={index}>
             {link.url === null ? (
-              <span className="tag text-pewter hover:text-pewter">{link.label}</span>
+              <span className="tag text-quiet hover:text-quiet">{link.label}</span>
             ) : (
               <Link href={link.url} className="tag" aria-current={link.active ? 'page' : undefined}>
                 {link.label}

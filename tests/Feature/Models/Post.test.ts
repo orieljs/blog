@@ -1,7 +1,6 @@
-import { Storage as StorageFacade } from '@orieljs/framework'
-import { RefreshDatabase } from '@orieljs/framework/testing'
-import { afterEach, expect, test, vi } from 'vitest'
-import { Storage } from '../../../app/Facades/Storage'
+import { Storage } from '@orieljs/framework'
+import { RefreshDatabase, travelBack, travelTo } from '@orieljs/framework/testing'
+import { afterEach, expect, test } from 'vitest'
 import { Post } from '../../../app/Models/Post'
 import { Tag } from '../../../app/Models/Tag'
 import { User } from '../../../app/Models/User'
@@ -10,7 +9,7 @@ import { TestCase } from '../../TestCase'
 const t = TestCase.boot({ uses: [RefreshDatabase] })
 
 afterEach(() => {
-  vi.useRealTimers()
+  travelBack()
 })
 
 test('a new post gets a unique slug from its title', async () => {
@@ -51,7 +50,7 @@ test('a scheduled post is live once its time comes, with no job', async () => {
   const post = await Post.factory().scheduled(at).create()
   expect(await Post.published().count()).toBe(0)
 
-  vi.useFakeTimers({ now: at.getTime() + 1000, toFake: ['Date'] })
+  travelTo(at.getTime() + 1000)
 
   expect((await Post.published().get()).pluck('id').all()).toEqual([post.id])
   expect((await post.fresh())!.status).toBe('published')
@@ -90,7 +89,7 @@ test('the cover URL is on the public disk; no cover is null', async () => {
 })
 
 test('replacing the cover deletes the old file; a soft delete keeps it, a force delete removes it', async () => {
-  StorageFacade.fake('public')
+  Storage.fake('public')
   const disk = Storage.disk('public')
   const [first, second] = ['covers/first.png', 'covers/second.png']
   await disk.put(first, 'first')

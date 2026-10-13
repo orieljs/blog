@@ -1,7 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { Seeder } from '@orieljs/framework'
-import { Storage } from '../../app/Facades/Storage'
+import { Seeder, Storage } from '@orieljs/framework'
 import { Comment } from '../../app/Models/Comment'
 import { Post } from '../../app/Models/Post'
 import { Tag } from '../../app/Models/Tag'

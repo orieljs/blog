@@ -1,7 +1,6 @@
-import { createHash } from 'node:crypto'
-import { Cache, CallQueuedListener, config, Event, event, Live, Mail, Notification, Queue, Schedule } from '@orieljs/framework'
-import { RefreshDatabase } from '@orieljs/framework/testing'
-import { afterEach, expect, test, vi } from 'vitest'
+import { Cache, CallQueuedListener, config, Event, Live, Mail, Notification, Queue, Schedule } from '@orieljs/framework'
+import { RefreshDatabase, travelBack, travelTo } from '@orieljs/framework/testing'
+import { afterEach, expect, test } from 'vitest'
 import { PostPublished } from '../../app/Events/PostPublished'
 import { SendPostLiveNotification } from '../../app/Listeners/SendPostLiveNotification'
 import Posts from '../../app/Live/Admin/Posts'
@@ -13,7 +12,7 @@ import { TestCase } from '../TestCase'
 const t = TestCase.boot({ uses: [RefreshDatabase] })
 
 afterEach(() => {
-  vi.useRealTimers()
+  travelBack()
 })
 
 test('posts:announce announces each live post once, and fires PostPublished for it', async () => {
@@ -48,7 +47,7 @@ test('a scheduled post is announced once its time has come', async () => {
   const post = await Post.factory().scheduled(at).create()
 
   await t.artisan('posts:announce').expectsOutput('No posts to announce.')
-  vi.useFakeTimers({ now: at.getTime() + 1000, toFake: ['Date'] })
+  travelTo(at.getTime() + 1000)
   await t.artisan('posts:announce').expectsOutput('Announced 1 post.')
 
   events.assertDispatched(PostPublished, (event) => event.post.id === post.id)
@@ -69,10 +68,15 @@ test('a post the admin unpublishes is announced again when it next goes live', a
 })
 
 test('the scheduler runs posts:announce every minute, never two at once', async () => {
-  expect(Schedule.events().map((event) => event.expression)).toEqual(['* * * * *'])
+  const events = Schedule.events()
+  expect(events.map((event) => [event.command, event.expression])).toEqual([['posts:announce', '* * * * *']])
+  const [announce] = events
+  expect(announce!.preventsOverlapping).toBe(true)
+  // A killed run's lock is given up after ten minutes, not the default day.
+  expect(announce!.expiresAt).toBe(10)
 
-  // withoutOverlapping() holds a cache lock named after the expression and the command while it runs.
-  const lock = Cache.lock(`framework/schedule-${createHash('sha1').update('* * * * *posts:announce').digest('hex')}`, 60)
+  // While a run holds its lock, the next minute's run skips.
+  const lock = Cache.lock(announce!.mutexName(), 60)
   expect(await lock.get()).toBe(true)
   const post = await Post.factory().unannounced().create()
 
@@ -88,7 +92,7 @@ test('PostPublished is handled on the queue, by SendPostLiveNotification', async
   const queue = Queue.fake()
   const post = await Post.factory().create()
 
-  await event(new PostPublished(post))
+  await Event.dispatch(new PostPublished(post))
 
   queue.assertPushed(CallQueuedListener, (job) => job.listenerClass === 'SendPostLiveNotification')
 })
@@ -120,7 +124,7 @@ test('on the database queue, a post unpublished while its job waited is not anno
   const notifications = Notification.fake()
   const post = await Post.factory().create()
 
-  await event(new PostPublished(post))
+  await Event.dispatch(new PostPublished(post))
   await t.assertDatabaseCount('jobs', 1)
 
   // As the admin's Unpublish does, while the job waits.
@@ -142,7 +146,7 @@ test('on the database queue, a post still live when its job runs is announced', 
   const author = await User.factory().create()
   const post = await Post.factory().for(author, 'author').create()
 
-  await event(new PostPublished(post))
+  await Event.dispatch(new PostPublished(post))
   await t.assertDatabaseCount('jobs', 1)
   notifications.assertNothingSent()
 

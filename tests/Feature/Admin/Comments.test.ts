@@ -57,11 +57,11 @@ test('Hide comment soft-deletes it; it waits under Hidden, where Restore brings 
   const comments = await Live.test(Comments)
   comments.assertSeeHtml(`o:click="hide(${comment.id})"`, 'Hide comment<span class="sr-only"> by Mira Okafor on “Routes that read well”</span></button>')
 
-  ;(await comments.call('hide', comment.id)).assertSet('status', 'Hid the comment by Mira Okafor on “Routes that read well”.').assertSee('No comments yet.')
+  ;(await comments.call('hide', comment.id)).assertSeeText('Hid the comment by Mira Okafor on “Routes that read well”.').assertSee('No comments yet.')
   await t.assertSoftDeleted('comments', { id: comment.id })
 
   ;(await comments.set('filter', 'hidden')).assertSee('Lovely post.').assertSeeHtml(`o:click="restore(${comment.id})"`).assertDontSee(`hide(${comment.id})`)
-  ;(await comments.call('restore', comment.id)).assertSet('status', 'Restored the comment by Mira Okafor on “Routes that read well”.').assertSee('No hidden comments.')
+  ;(await comments.call('restore', comment.id)).assertSeeText('Restored the comment by Mira Okafor on “Routes that read well”.').assertSee('No hidden comments.')
   await t.assertNotSoftDeleted('comments', { id: comment.id })
 })
 
@@ -74,9 +74,9 @@ test('hiding two comments by one writer in a row gives two different messages, e
   const second = await Comment.factory().for(queues).for(mira, 'author').create()
 
   const comments = await Live.test(Comments)
-  ;(await comments.call('hide', first.id)).assertSet('status', 'Hid the comment by Mira Okafor on “Routes that read well”.')
+  ;(await comments.call('hide', first.id)).assertSeeText('Hid the comment by Mira Okafor on “Routes that read well”.')
   ;(await comments.call('hide', second.id))
-    .assertSet('status', 'Hid the comment by Mira Okafor on “Queues without tears”.')
+    .assertSeeText('Hid the comment by Mira Okafor on “Queues without tears”.')
     .assertSee('Hid the comment by Mira Okafor on “Queues without tears”.')
 })
 
@@ -111,4 +111,31 @@ test('changing the filter starts again on page 1', async () => {
   const comments = await Live.test(Comments)
   ;(await comments.call('nextPage')).assertSet('page', 2)
   ;(await comments.set('filter', 'hidden')).assertSet('page', 1)
+})
+
+test('a status lasts one response: the same message comes back on the next hide, and a filter change clears it', async () => {
+  await signInAdmin()
+  const mira = await User.factory().create({ name: 'Mira Okafor' })
+  const post = await Post.factory().create({ title: 'Routes that read well' })
+  const first = await Comment.factory().for(post).for(mira, 'author').create()
+  const second = await Comment.factory().for(post).for(mira, 'author').create()
+  const message = 'Hid the comment by Mira Okafor on “Routes that read well”.'
+
+  const comments = await Live.test(Comments)
+  ;(await comments.call('hide', first.id)).assertSeeText(message)
+  ;(await comments.call('hide', second.id)).assertSeeText(message)
+  ;(await comments.set('filter', 'hidden')).assertDontSeeText(message)
+})
+
+test('the status region announces a repeated message again', async () => {
+  await signInAdmin()
+
+  ;(await Live.test(Comments)).assertSeeHtml('<p class="status" role="status" o:announce>')
+})
+
+test('Hide comment asks first', async () => {
+  await signInAdmin()
+  const comment = await miraComments()
+
+  ;(await Live.test(Comments)).assertSeeHtml(`o:click="hide(${comment.id})" o:confirm="Hide this comment?"`)
 })

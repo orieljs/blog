@@ -30,7 +30,7 @@ test('an admin sees the posts page in the admin layout, its nav link marked curr
     .assertSee('<h1 class="text-heading font-semibold">Posts</h1>', false)
     .assertSee('<a class="nav-link" href="/admin/posts" aria-current="page" o:navigate>Posts</a>', false)
     .assertSee('<a class="nav-link" href="/admin" o:navigate>Overview</a>', false)
-    .assertSee('<p class="status" role="status"></p>', false)
+    .assertSee('<p class="status" role="status" o:announce></p>', false)
 })
 
 test('lists every post that is not deleted, saying where each one is', async () => {
@@ -43,8 +43,10 @@ test('lists every post that is not deleted, saying where each one is', async () 
 
   ;(await Live.test(Posts))
     .assertSee('Live one', 'Coming soon', 'Half written', 'Draft by Mira Okafor.')
-    .assertSeeHtml('Published <time datetime="2026-10-08T10:00:00.000Z">8 October 2026 at 10:00 UTC</time> by Mira Okafor.')
-    .assertSeeHtml('Scheduled for <time datetime="2099-01-02T03:04:00.000Z">2 January 2099 at 03:04 UTC</time> by Mira Okafor.')
+    .assertSeeText('Published 8 October 2026 at 10:00 UTC by Mira Okafor.')
+    .assertSeeHtml('<time datetime="2026-10-08T10:00:00.000Z">')
+    .assertSeeText('Scheduled for 2 January 2099 at 03:04 UTC by Mira Okafor.')
+    .assertSeeHtml('<time datetime="2099-01-02T03:04:00.000Z">')
     .assertDontSee('Gone')
 })
 
@@ -132,7 +134,7 @@ test('Unpublish takes a live or scheduled post back to draft, clearing its annou
   const posts = await Live.test(Posts)
   posts.assertSeeHtml(`o:click="unpublish(${live.id})"`, `o:click="unpublish(${scheduled.id})"`).assertDontSee(`unpublish(${draft.id})`)
 
-  ;(await posts.call('unpublish', live.id)).assertSet('status', '“Live one” is a draft again.').assertSee('“Live one” is a draft again.')
+  ;(await posts.call('unpublish', live.id)).assertSeeText('“Live one” is a draft again.').assertSee('“Live one” is a draft again.')
   await live.refresh()
   expect(live.published_at).toBeNull()
   expect(live.announced_at).toBeNull()
@@ -146,11 +148,11 @@ test('Delete soft-deletes a post; Restore brings it back from the deleted list',
   const post = await Post.factory().create({ title: 'Live one' })
 
   const posts = await Live.test(Posts)
-  ;(await posts.call('delete', post.id)).assertSet('status', '“Live one” was deleted. Restore it from the deleted posts.').assertSee('No posts yet.')
+  ;(await posts.call('delete', post.id)).assertSeeText('“Live one” was deleted. Restore it from the deleted posts.').assertSee('No posts yet.')
   await t.assertSoftDeleted('posts', { id: post.id })
 
   ;(await posts.set('filter', 'deleted')).assertSeeHtml(`o:click="restore(${post.id})"`).assertDontSee(`delete(${post.id})`, `unpublish(${post.id})`)
-  ;(await posts.call('restore', post.id)).assertSet('status', '“Live one” was restored.').assertSee('Nothing has been deleted.')
+  ;(await posts.call('restore', post.id)).assertSeeText('“Live one” was restored.').assertSee('Nothing has been deleted.')
   await t.assertNotSoftDeleted('posts', { id: post.id })
   expect(await Post.published().count()).toBe(1)
 })
@@ -171,4 +173,24 @@ test('acting on a post that is gone answers 404', async () => {
   await post.forceDelete()
 
   await expect(posts.call('delete', post.id)).rejects.toMatchObject({ status: 404 })
+})
+
+test('Delete asks first, naming the post; Unpublish and Restore don’t', async () => {
+  await signInAdmin()
+  const post = await Post.factory().create({ title: 'Live one' })
+
+  const posts = await Live.test(Posts)
+  posts.assertSeeHtml(`o:click="delete(${post.id})" o:confirm="Delete “Live one”? You can restore it from the deleted posts."`)
+  posts.assertSeeHtml(`o:click="unpublish(${post.id})">`)
+  ;(await (await posts.call('delete', post.id)).set('filter', 'deleted')).assertSeeHtml(`o:click="restore(${post.id})">`)
+})
+
+test('the editor’s flashed status shows once, on the page it lands on', async () => {
+  await signInAdmin()
+  await Post.factory().create({ title: 'Live one' })
+
+  t.withSession({ status: 'Saved “Live one”.' })
+  const posts = await Live.test(Posts)
+  posts.assertSeeText('Saved “Live one”.')
+  ;(await posts.set('search', 'live')).assertDontSeeText('Saved “Live one”.')
 })

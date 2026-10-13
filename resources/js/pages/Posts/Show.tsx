@@ -13,13 +13,13 @@ export default function Show({ post, comments, can, status }: PageProps<'Posts/S
       <Head title={post.title} />
       <article className="mx-auto grid max-w-[700px] grid-cols-1 gap-8">
         <header className="grid gap-5">
-          {post.status === 'draft' ? <p className="text-dim">This is a draft. Readers can't see it yet.</p> : null}
+          {post.status === 'draft' ? <p className="text-muted">This is a draft. Readers can't see it yet.</p> : null}
           {post.status === 'scheduled' && post.published_at ? (
-            <p className="text-dim">Scheduled for {formatDate(post.published_at)}. Readers can't see it until then.</p>
+            <p className="text-muted">Scheduled for {formatDate(post.published_at)}. Readers can't see it until then.</p>
           ) : null}
           <TagList tags={post.tags} />
           <h1 className="text-display font-semibold">{post.title}</h1>
-          <p className="text-intro text-ash">{post.excerpt}</p>
+          <p className="text-intro text-body">{post.excerpt}</p>
           <div className="flex flex-wrap items-center gap-5">
             <Byline author={post.author.name} date={post.published_at} strong />
             {can.update ? (

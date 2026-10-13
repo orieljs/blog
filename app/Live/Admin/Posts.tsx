@@ -23,12 +23,12 @@ export default class Posts extends WithPagination(Component) {
 
   search = ''
   filter: Filter = 'all'
-  /** What the last action did, for the status region. */
-  status = ''
+  /** What the last action did, for the status region: for this response only (a #private field isn't kept). */
+  #status = ''
 
   /** Coming back from the editor, the status region says what was saved. */
   mount(): void {
-    this.status = request().session().get<string>('status', '')
+    this.#status = request().session().get<string>('status', '')
   }
 
   /** A new search or filter starts on the first page. */
@@ -47,7 +47,7 @@ export default class Posts extends WithPagination(Component) {
     post.announced_at = null
     await post.save()
 
-    this.status = `“${post.title}” is a draft again.`
+    this.#status = `“${post.title}” is a draft again.`
   }
 
   /** A soft delete: the post leaves the site and can be restored. */
@@ -55,14 +55,14 @@ export default class Posts extends WithPagination(Component) {
     const post = await Post.findOrFail(id)
     await post.delete()
 
-    this.status = `“${post.title}” was deleted. Restore it from the deleted posts.`
+    this.#status = `“${post.title}” was deleted. Restore it from the deleted posts.`
   }
 
   async restore(id: number): Promise<void> {
     const post = await Post.onlyTrashed().findOrFail(id)
     await post.restore()
 
-    this.status = `“${post.title}” was restored.`
+    this.#status = `“${post.title}” was restored.`
   }
 
   async render() {
@@ -98,10 +98,10 @@ export default class Posts extends WithPagination(Component) {
           </div>
         </div>
 
-        <Status message={this.status} />
+        <Status message={this.#status} />
 
         {posts.items().length === 0 ? (
-          <p class="text-dim">
+          <p class="text-muted">
             {this.search.trim() ? `No posts match “${this.search.trim()}”. Try another word, or clear the search.` : (EMPTY[this.filter] ?? EMPTY.all)}
           </p>
         ) : (
@@ -109,17 +109,17 @@ export default class Posts extends WithPagination(Component) {
             {posts.items().map((post) => (
               <li class="card flex flex-wrap items-center gap-x-5 gap-y-3" o:key={`post-${post.id}`}>
                 <div class="grid min-w-0 flex-1 basis-64 gap-1">
-                  <p class="font-medium text-pure-white">
+                  <p class="font-medium text-ink">
                     {/* The public pages are Inertia: a full page load, so no o:navigate. Admins may open any post. */}
                     {post.trashed() ? post.title : <a class="link" href={route('posts.show', { post: post.slug }, false)}>{post.title}</a>}
                   </p>
-                  <p class="text-dim">
+                  <p class="text-muted">
                     <Whereabouts post={post} /> by {post.getRelation('author')?.name ?? 'a deleted user'}.
                   </p>
                 </div>
                 <div class="flex flex-wrap gap-3">
                   {post.trashed() ? (
-                    <button type="button" class="btn" o:click={`restore(${post.id})`}>
+                    <button type="button" class="btn" o:click={this.$action(this.restore, post.id)}>
                       Restore<span class="sr-only"> “{post.title}”</span>
                     </button>
                   ) : (
@@ -128,11 +128,11 @@ export default class Posts extends WithPagination(Component) {
                         Edit<span class="sr-only"> “{post.title}”</span>
                       </a>
                       {post.published_at === null ? null : (
-                        <button type="button" class="btn btn-secondary" o:click={`unpublish(${post.id})`}>
+                        <button type="button" class="btn btn-secondary" o:click={this.$action(this.unpublish, post.id)}>
                           Unpublish<span class="sr-only"> “{post.title}”</span>
                         </button>
                       )}
-                      <button type="button" class="btn btn-danger" o:click={`delete(${post.id})`}>
+                      <button type="button" class="btn btn-danger" o:click={this.$action(this.delete, post.id)} o:confirm={`Delete “${post.title}”? You can restore it from the deleted posts.`}>
                         Delete<span class="sr-only"> “{post.title}”</span>
                       </button>
                     </>

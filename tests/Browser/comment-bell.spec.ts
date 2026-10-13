@@ -14,7 +14,7 @@ test("a reader's comments reach the author's bell through the queue; opening one
   const [readers, authors] = [await browser.newContext(), await browser.newContext()]
   try {
     // The stories share one database: deliver anything already queued, then note Tomás's count before the comments.
-    oriel('queue:work', '--stop-when-empty', '--memory=512')
+    oriel('queue:work', '--stop-when-empty')
     const author = await authors.newPage()
     failOnConsoleErrors(author)
     await logIn(author, 'tomas@example.com')
@@ -34,7 +34,7 @@ test("a reader's comments reach the author's bell through the queue; opening one
     await expect(reader.getByRole('listitem').filter({ hasText: 'The prefixes too.' })).toBeVisible()
 
     // NewComment is queued: the worker sends it (the mail kept in memory) and stores the row the bell counts.
-    oriel('queue:work', '--stop-when-empty', '--memory=512')
+    oriel('queue:work', '--stop-when-empty')
 
     await author.reload()
     await author.getByRole('link', { name: `Notifications, ${before + 2} unread` }).click()

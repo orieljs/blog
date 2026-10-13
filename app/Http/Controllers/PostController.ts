@@ -19,8 +19,6 @@ export class PostController extends Controller {
 
     await post.load('author:id,name', 'tags:id,name,slug')
     const comments = await post.comments().with('author:id,name').oldest().get()
-    // Each comment's post is this one: CommentPolicy reads it instead of querying it again.
-    for (const comment of comments.all()) comment.setRelation('post', post)
 
     return inertia('Posts/Show', {
       post: { ...postSummary(post), body: post.body, status: post.status },
@@ -112,7 +110,7 @@ export class PostController extends Controller {
 
   /** Every tag, for the editor's checkboxes. */
   protected async tags() {
-    return (await Tag.query().orderBy('name').get()).all().map((tag) => ({ id: tag.id, name: tag.name }))
+    return (await Tag.query().orderBy('name').get()).map((tag) => ({ id: tag.id, name: tag.name }))
   }
 
   /**

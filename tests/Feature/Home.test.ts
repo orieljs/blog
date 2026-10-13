@@ -1,6 +1,6 @@
+import { Storage } from '@orieljs/framework'
 import { RefreshDatabase } from '@orieljs/framework/testing'
 import { test } from 'vitest'
-import { Storage } from '../../app/Facades/Storage'
 import { Post } from '../../app/Models/Post'
 import { Tag } from '../../app/Models/Tag'
 import { User } from '../../app/Models/User'
@@ -29,9 +29,10 @@ test('the home page leads with the newest published post, then lists the rest', 
       .where('lead.author', { name: 'Mira Okafor' })
       .where('lead.tags', [{ name: 'Routing', slug: 'routing' }])
       .missing('lead.body')
-      .count('posts', 1)
-      .where('posts.0.title', 'Older')
-      .where('posts.0.cover_url', Storage.disk('public').url('covers/older.png'))
+      .count('posts.data', 2)
+      .where('posts.data.0.title', 'Newer')
+      .where('posts.data.1.title', 'Older')
+      .where('posts.data.1.cover_url', Storage.disk('public').url('covers/older.png'))
       .where('filters', { q: '', tag: '' })
       .where('tags', [{ name: 'Routing', slug: 'routing' }]),
   )
@@ -41,9 +42,9 @@ test('ten posts a page; later pages have no lead story', async () => {
   for (let day = 1; day <= 12; day++) await Post.factory().create({ title: `Post ${day}`, published_at: daysAgo(day) })
 
   ;(await t.get('/')).assertInertia((page) =>
-    page.where('lead.title', 'Post 1').count('posts', 9).where('posts.8.title', 'Post 10').count('links', 4).where('links.1.label', '1').where('links.1.active', true).whereContains('links.2.url', '?page=2'),
+    page.where('lead.title', 'Post 1').count('posts.data', 10).where('posts.data.0.title', 'Post 1').where('posts.data.9.title', 'Post 10').count('posts.links', 4).where('posts.links.1.label', '1').where('posts.links.1.active', true).whereContains('posts.links.2.url', '?page=2'),
   )
-  ;(await t.get('/?page=2')).assertInertia((page) => page.where('lead', null).count('posts', 2).where('posts.0.title', 'Post 11'))
+  ;(await t.get('/?page=2')).assertInertia((page) => page.where('lead', null).count('posts.data', 2).where('posts.data.0.title', 'Post 11'))
 })
 
 test('?q= searches titles and excerpts, ignoring case, and the page links keep it', async () => {
@@ -55,13 +56,13 @@ test('?q= searches titles and excerpts, ignoring case, and the page links keep i
   ;(await t.get('/?q=queue')).assertInertia((page) =>
     page
       .where('lead', null)
-      .count('posts', 2)
-      .where('posts.0.title', 'Queues in practice')
-      .where('posts.1.title', 'Routing')
+      .count('posts.data', 2)
+      .where('posts.data.0.title', 'Queues in practice')
+      .where('posts.data.1.title', 'Routing')
       .where('filters.q', 'queue')
-      .whereContains('links.1.url', '?q=queue&page=1'),
+      .whereContains('posts.links.1.url', '?q=queue&page=1'),
   )
-  ;(await t.get('/?q=nothing-matches')).assertInertia((page) => page.count('posts', 0).where('lead', null))
+  ;(await t.get('/?q=nothing-matches')).assertInertia((page) => page.count('posts.data', 0).where('lead', null))
 })
 
 test('?tag= keeps the posts with that tag, and works with ?q=', async () => {
@@ -74,10 +75,10 @@ test('?tag= keeps the posts with that tag, and works with ?q=', async () => {
   await other.tags().sync([testing.id])
 
   ;(await t.get('/?tag=routing')).assertInertia((page) =>
-    page.where('lead', null).count('posts', 2).where('posts.0.title', 'Named routes').where('filters.tag', 'routing'),
+    page.where('lead', null).count('posts.data', 2).where('posts.data.0.title', 'Named routes').where('filters.tag', 'routing'),
   )
-  ;(await t.get('/?tag=routing&q=named')).assertInertia((page) => page.count('posts', 1).where('posts.0.title', 'Named routes'))
-  ;(await t.get('/?tag=unknown')).assertOk().assertInertia((page) => page.count('posts', 0))
+  ;(await t.get('/?tag=routing&q=named')).assertInertia((page) => page.count('posts.data', 1).where('posts.data.0.title', 'Named routes'))
+  ;(await t.get('/?tag=unknown')).assertOk().assertInertia((page) => page.count('posts.data', 0))
 })
 
 test('odd query strings are read as plain text, never an error', async () => {
@@ -85,5 +86,5 @@ test('odd query strings are read as plain text, never an error', async () => {
 
   ;(await t.get('/?q[]=x&tag[a]=1&page=abc')).assertOk().assertInertia((page) => page.component('Home'))
   // As in Laravel, the term goes into the pattern as typed: % and _ are wildcards.
-  ;(await t.get('/?q=%25')).assertOk().assertInertia((page) => page.where('lead', null).count('posts', 1))
+  ;(await t.get('/?q=%25')).assertOk().assertInertia((page) => page.where('lead', null).count('posts.data', 1))
 })

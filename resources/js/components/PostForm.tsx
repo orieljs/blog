@@ -142,7 +142,7 @@ export default function PostForm({ url, tags, post }: PostFormProps) {
                 id={`${name}-tab`}
                 aria-controls={`${name}-panel`}
                 aria-selected={tab === name}
-                className="tag aria-selected:bg-twilight-violet aria-selected:text-glow-violet"
+                className="tag aria-selected:bg-wash aria-selected:text-accent"
                 onClick={() => setTab(name)}
               >
                 {name === 'write' ? 'Write' : 'Preview'}
@@ -163,8 +163,8 @@ export default function PostForm({ url, tags, post }: PostFormProps) {
             aria-describedby={form.errors.body ? 'body-error' : undefined}
           />
         </div>
-        <div role="tabpanel" id="preview-panel" aria-labelledby="preview-tab" hidden={tab !== 'preview'} className="min-w-0 rounded-list bg-carbon px-6 py-5">
-          {form.data.body.trim() ? <Markdown className="article">{form.data.body}</Markdown> : <p className="text-dim">Nothing to preview yet.</p>}
+        <div role="tabpanel" id="preview-panel" aria-labelledby="preview-tab" hidden={tab !== 'preview'} className="min-w-0 rounded-list bg-code px-6 py-5">
+          {form.data.body.trim() ? <Markdown className="article">{form.data.body}</Markdown> : <p className="text-muted">Nothing to preview yet.</p>}
         </div>
         <InputError id="body-error" message={form.errors.body} />
       </div>
@@ -173,11 +173,11 @@ export default function PostForm({ url, tags, post }: PostFormProps) {
         <legend className="label mb-2">Tags</legend>
         <div className="flex flex-wrap gap-x-6 gap-y-3">
           {tags.map((tag) => (
-            <label key={tag.id} className="flex items-center gap-2 text-ash">
+            <label key={tag.id} className="flex items-center gap-2 text-body">
               <input
                 type="checkbox"
                 id={`tag-${tag.id}`}
-                className="size-4 accent-glow-violet"
+                className="size-4 accent-accent"
                 checked={form.data.tags.includes(tag.id)}
                 onChange={(event) => toggleTag(tag.id, event.target.checked)}
                 aria-invalid={tagsError ? true : undefined}
@@ -196,7 +196,7 @@ export default function PostForm({ url, tags, post }: PostFormProps) {
           <label className="label" htmlFor="cover">
             Cover image
           </label>
-          <p id="cover-hint" className="text-dim">
+          <p id="cover-hint" className="text-muted">
             A JPEG, PNG or WebP, at least 800 × 400 pixels and up to 2 MB.
           </p>
           <input
@@ -204,7 +204,7 @@ export default function PostForm({ url, tags, post }: PostFormProps) {
             name="cover"
             type="file"
             accept="image/jpeg,image/png,image/webp"
-            className="text-ash file:mr-4 file:cursor-pointer file:rounded-pill file:border-0 file:bg-twilight-violet file:px-5 file:py-2 file:font-medium file:text-glow-violet"
+            className="text-body file:mr-4 file:cursor-pointer file:rounded-pill file:border-0 file:bg-wash file:px-5 file:py-2 file:font-medium file:text-accent"
             onChange={(event) => form.setData('cover', event.target.files?.[0] ?? null)}
             aria-invalid={form.errors.cover ? true : undefined}
             aria-describedby={form.errors.cover ? 'cover-hint cover-error' : 'cover-hint'}
