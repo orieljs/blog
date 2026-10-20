@@ -1,19 +1,9 @@
 import { FormRequest } from '@orieljs/framework'
-import type { Rules } from '@orieljs/framework/contracts'
 
 /** What the editor sends. Tags are ids; publish_at is an ISO date, sent only with "Schedule for…". */
-export interface PostInput {
-  title: string
-  excerpt: string
-  body: string
-  tags?: Array<string | number>
-  action: 'draft' | 'publish' | 'schedule'
-  publish_at?: string
-}
-
 export class PostRequest extends FormRequest {
-  /** Get the validation rules that apply to the request. */
-  rules(): Rules {
+  /** Get the validation rules that apply to the request. The validated data is typed from them. */
+  rules() {
     return {
       title: ['required', 'string', 'max:255'],
       excerpt: ['required', 'string', 'max:500'],
@@ -25,7 +15,7 @@ export class PostRequest extends FormRequest {
       action: ['required', 'in:draft,publish,schedule'],
       // A form sends the field empty when the post isn't being scheduled.
       publish_at: 'nullable|required_if:action,schedule|date|after:now',
-    }
+    } as const
   }
 
   /** Get the custom messages for the validator errors. */

@@ -30,7 +30,8 @@ and open http://localhost:8000. `npm run setup` creates `.env` (from `.env.examp
 key, **drops every table and re-seeds the database** (SQLite, `database/database.sqlite`), links the public disk and
 builds the assets. Run it again whenever you want the demo data back.
 
-`npm run dev` starts four processes together: the server, the queue listener, the scheduler and Vite. Without Vite,
+`npm run dev` starts four processes together: the server, the queue listener, the scheduler and Vite. The server
+restarts when a file it runs changes (`app`, `config`, `routes`, the views, `.env`). Without Vite,
 `npm start` serves the built app (`bun oriel serve` on Bun). Mail goes to the log (`storage/logs/oriel.log`), so the
 comment and "your post is live" mails, and the kit's verification and password reset links, are in there.
 
@@ -51,7 +52,7 @@ seed, so with `npm run dev` running you can watch it appear and its author get t
 | Script | What it does |
 |---|---|
 | `npm run setup` | `.env`, the key, a fresh seeded database, `storage:link`, the build |
-| `npm run dev` | `oriel serve`, `oriel queue:listen`, `oriel schedule:work` and Vite, in one terminal |
+| `npm run dev` | `oriel serve --watch`, `oriel queue:listen`, `oriel schedule:work` and Vite, in one terminal |
 | `npm start` | `oriel serve` (build first) |
 | `npm run build` | the client and server-rendering bundles |
 | `npm run typecheck` | writes the route and page types, then runs `tsc` on the server and the pages |
@@ -126,7 +127,8 @@ For MySQL, `npm install mysql2`, then `DB_CONNECTION=mysql` and a `mysql://` `DB
 
 **What this adds to a fresh app:** the first commit is the untouched output of `npm create oriel-app@latest blog --
 --inertia=react` (Oriel 0.1.0-alpha.5); the second, "Build the blog", is everything the blog adds, so `git diff HEAD~2
-HEAD~1` shows exactly that. The third moves it to 0.1.0-alpha.6 and its starter kit's new design.
+HEAD~1` shows exactly that. The third moves it to 0.1.0-alpha.6 and its starter kit's new design, and the fourth to
+0.1.0-alpha.8, where the validated data is typed from the rules.
 
 ## Known limitations
 
@@ -136,5 +138,5 @@ HEAD~1` shows exactly that. The third moves it to 0.1.0-alpha.6 and its starter 
 
 ## License
 
-Apache-2.0; see `LICENSE` and `NOTICE`. The Oriel name and logo are not covered by the license; see
-[TRADEMARKS.md](https://github.com/orieljs/framework/blob/main/TRADEMARKS.md).
+Apache-2.0; see `LICENSE` and `NOTICE`. The Oriel name and logo are not covered by the license; see `TRADEMARKS.md`
+in the `@orieljs/framework` package.

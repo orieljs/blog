@@ -9,10 +9,10 @@ import { Controller } from './Controller'
 export class CommentController extends Controller {
   /** Store a comment by the logged-in user, and tell the post's author unless they wrote it. */
   async store(post: Post) {
-    const user = request().user<User>()!
+    const user = (await request().user<User>())!
     // Readers can comment on what they can read: live posts, or a draft its author (or an admin) is looking at.
     abortUnless(post.status === 'published' || (await user.can('update', post)), 404)
-    const { body } = await CommentRequest.validate<{ body: string }>()
+    const { body } = await CommentRequest.validate()
 
     const comment = await post.comments().create({ body, user_id: user.id })
 

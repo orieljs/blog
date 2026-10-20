@@ -2,19 +2,19 @@ import { abortUnless, inertia, now, redirect, request } from '@orieljs/framework
 import type { Post } from '../../Models/Post'
 import { Tag } from '../../Models/Tag'
 import type { User } from '../../Models/User'
-import { PostRequest, type PostInput } from '../Requests/PostRequest'
+import { PostRequest } from '../Requests/PostRequest'
 import { Controller } from './Controller'
 import { postSummary } from './HomeController'
 
 /** What the dashboard says after a save, by the button that was pressed. */
-const SAVED: Record<PostInput['action'], string> = { draft: 'Draft saved.', publish: 'Post published.', schedule: 'Post scheduled.' }
+const SAVED = { draft: 'Draft saved.', publish: 'Post published.', schedule: 'Post scheduled.' }
 /** The same for a post that was live, whose buttons read "Save changes" and "Unpublish". */
-const SAVED_LIVE: Record<PostInput['action'], string> = { ...SAVED, draft: 'Post unpublished.', publish: 'Changes saved.' }
+const SAVED_LIVE: typeof SAVED = { ...SAVED, draft: 'Post unpublished.', publish: 'Changes saved.' }
 
 export class PostController extends Controller {
   /** A post and its comments. A draft or scheduled post is shown only to someone who may edit it. */
   async show(post: Post) {
-    const user = request().user<User>()
+    const user = await request().user<User>()
     abortUnless(post.status === 'published' || (await user?.can('update', post)), 404)
 
     await post.load('author:id,name', 'tags:id,name,slug')
@@ -43,15 +43,15 @@ export class PostController extends Controller {
 
   /** Store a new post, written by the logged-in user. */
   async store() {
-    const input = await PostRequest.validate<PostInput>()
-    const user = request().user<User>()!
+    const input = await PostRequest.validate()
+    const user = (await request().user<User>())!
 
     const post = await user.posts().create({
       title: input.title,
       excerpt: input.excerpt,
       body: input.body,
       cover_path: (await request().file('cover')?.store('covers', 'public')) ?? null,
-      published_at: this.publishedAt(input, null),
+      published_at: this.publishedAt(input.action, input.publish_at, null),
     })
     await post.tags().sync((input.tags ?? []).map(Number))
 
@@ -81,10 +81,10 @@ export class PostController extends Controller {
   /** Update a post. A new cover replaces the old one, whose file PostObserver deletes. */
   async update(post: Post) {
     await this.authorize('update', post)
-    const input = await PostRequest.validate<PostInput>()
+    const input = await PostRequest.validate()
     const wasLive = post.status === 'published'
 
-    post.fill({ title: input.title, excerpt: input.excerpt, body: input.body, published_at: this.publishedAt(input, post.published_at) })
+    post.fill({ title: input.title, excerpt: input.excerpt, body: input.body, published_at: this.publishedAt(input.action, input.publish_at, post.published_at) })
     const cover = request().file('cover')
     if (cover) post.cover_path = await cover.store('covers', 'public')
     // A post that goes back to draft, or to a date still to come, is announced again when it goes live.
@@ -93,7 +93,7 @@ export class PostController extends Controller {
     await post.tags().sync((input.tags ?? []).map(Number))
 
     // Only an admin edits someone else's post (Gate.before): back to the admin's list, where every post is.
-    if (post.user_id !== request().user<User>()!.id) {
+    if (post.user_id !== (await request().user<User>())!.id) {
       return redirect().route('admin.posts').with('status', `Saved “${post.title}”.`)
     }
     return redirect().route('dashboard').with('status', (wasLive ? SAVED_LIVE : SAVED)[input.action])
@@ -117,9 +117,9 @@ export class PostController extends Controller {
    * When the post goes live: never (a draft), the chosen time, or now. A post that is already live keeps its date,
    * so fixing a typo doesn't move it to the top of the home page.
    */
-  protected publishedAt(input: PostInput, current: Date | null): Date | null {
-    if (input.action === 'draft') return null
-    if (input.action === 'schedule') return new Date(input.publish_at!)
+  protected publishedAt(action: keyof typeof SAVED, publishAt: string | null | undefined, current: Date | null): Date | null {
+    if (action === 'draft') return null
+    if (action === 'schedule') return new Date(publishAt!)
     return current !== null && current <= now() ? current : now()
   }
 }

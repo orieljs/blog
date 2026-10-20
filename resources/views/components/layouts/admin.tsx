@@ -23,9 +23,9 @@ interface AdminLayoutProps {
  * 'components.layouts.admin'`). Its own Vite entry starts Live; the public pages are Inertia, so moving between the
  * two is a full page load.
  */
-export default function AdminLayout({ title, children }: AdminLayoutProps) {
+export default async function AdminLayout({ title, children }: AdminLayoutProps) {
   const appName = String(config('app.name', 'Oriel'))
-  const user = request().user<User>()
+  const user = await request().user<User>()
 
   return (
     <html lang="en" class={appearanceClass()}>

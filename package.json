@@ -8,7 +8,7 @@
   },
   "scripts": {
     "setup": "node -e \"require('node:fs').existsSync('.env') || require('node:fs').copyFileSync('.env.example', '.env')\" && node oriel key:generate && node oriel migrate:fresh --seed --force && node oriel storage:link && npm run build",
-    "dev": "concurrently -k -n server,queue,schedule,vite -c \"#ba94ff,#74ec5a,#deccff,#cdd4f8\" \"node oriel serve\" \"node oriel queue:listen --tries=1\" \"node oriel schedule:work\" \"vite\"",
+    "dev": "concurrently -k -n server,queue,schedule,vite -c \"#ba94ff,#74ec5a,#deccff,#cdd4f8\" \"node oriel serve --watch\" \"node oriel queue:listen --tries=1\" \"node oriel schedule:work\" \"vite\"",
     "start": "node oriel serve",
     "test": "vitest run",
     "test:bun": "bun --bun vitest run",
@@ -17,10 +17,10 @@
     "build": "vite build && vite build --ssr"
   },
   "dependencies": {
-    "@orieljs/framework": "^0.1.0-alpha.6",
-    "@orieljs/inertia-client": "^0.1.0-alpha.6",
-    "@orieljs/inertia-react": "^0.1.0-alpha.6",
-    "@orieljs/live-client": "^0.1.0-alpha.6",
+    "@orieljs/framework": "^0.1.0-alpha.8",
+    "@orieljs/inertia-client": "^0.1.0-alpha.8",
+    "@orieljs/inertia-react": "^0.1.0-alpha.8",
+    "@orieljs/live-client": "^0.1.0-alpha.8",
     "pg": "8.23.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -28,7 +28,7 @@
     "tsx": "4.23.15"
   },
   "devDependencies": {
-    "@orieljs/vite": "^0.1.0-alpha.6",
+    "@orieljs/vite": "^0.1.0-alpha.8",
     "@playwright/test": "1.63.0",
     "@tailwindcss/vite": "4.3.3",
     "@types/node": "^24.13.6",

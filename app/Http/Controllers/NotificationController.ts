@@ -5,7 +5,8 @@ import { Controller } from './Controller'
 export class NotificationController extends Controller {
   /** The user's notifications, newest first: what each says, where it leads and whether it has been read. */
   async index() {
-    const notifications = await request().user<User>()!.notifications().paginate(15)
+    const user = (await request().user<User>())!
+    const notifications = await user.notifications().paginate(15)
 
     return inertia('Notifications/Index', {
       notifications: notifications.through((notification) => ({
@@ -24,7 +25,8 @@ export class NotificationController extends Controller {
    * stored in lower case; Postgres's uuid column ignores case but SQLite's text doesn't, so the id is lowered first.
    */
   async show(id: string) {
-    const notification = await request().user<User>()!.notifications().findOrFail(id.toLowerCase())
+    const user = (await request().user<User>())!
+    const notification = await user.notifications().findOrFail(id.toLowerCase())
     await notification.markAsRead()
 
     return redirect(String(notification.data.url))
@@ -32,7 +34,8 @@ export class NotificationController extends Controller {
 
   /** Mark every unread notification as read, in one query. */
   async readAll() {
-    await request().user<User>()!.unreadNotifications().update({ read_at: new Date() })
+    const user = (await request().user<User>())!
+    await user.unreadNotifications().update({ read_at: new Date() })
 
     return back().with('status', 'All notifications marked as read.')
   }

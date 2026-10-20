@@ -19,7 +19,7 @@ export default class Users extends WithPagination(Component) {
   }
 
   async render() {
-    const you = request().user<User>()
+    const you = await request().user<User>()
     const users = await User.query().withCount('posts').orderBy('name').orderBy('id').paginate(20)
 
     return (
@@ -71,7 +71,7 @@ export default class Users extends WithPagination(Component) {
   /** Not an action: the browser can call grantAdmin and revokeAdmin, but never a #private method. */
   async #setAdmin(id: number, isAdmin: boolean): Promise<void> {
     const user = await User.findOrFail(id)
-    if (user.id === request().user<User>()?.id) {
+    if (user.id === (await request().user<User>())?.id) {
       this.#status = 'You can’t change your own admin rights.'
       return
     }

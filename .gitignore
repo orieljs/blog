@@ -16,3 +16,4 @@ storage/logs/*.log
 /types/routes.d.ts
 /test-results
 /playwright-report
+.yarn/install-state.gz

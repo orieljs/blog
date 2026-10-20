@@ -6,7 +6,7 @@ import { Controller } from './Controller'
 export class DashboardController extends Controller {
   /** "My posts": the user's drafts, scheduled and published posts, each with what the user may do to it. */
   async __invoke() {
-    const user = request().user<User>()!
+    const user = (await request().user<User>())!
     const rows = (posts: Post[]) =>
       Promise.all(
         posts.map(async (post) => ({

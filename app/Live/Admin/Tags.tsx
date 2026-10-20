@@ -35,7 +35,7 @@ export default class Tags extends WithPagination(Component) {
 
   async create(): Promise<void> {
     this.name = this.name.trim()
-    const { name } = await this.validate<{ name: string }>({ name: ['required', 'string', 'max:50', freeSlug()] })
+    const { name } = await this.validate({ name: ['required', 'string', 'max:50', freeSlug()] })
     await Tag.create({ name })
 
     this.reset('name')
