@@ -128,8 +128,8 @@ For MySQL, `npm install mysql2`, then `DB_CONNECTION=mysql` and a `mysql://` `DB
 **What this adds to a fresh app:** the first commit (`8af6045`) is the untouched output of `npm create
 oriel-app@latest blog -- --inertia=react` (Oriel 0.1.0-alpha.5); the second, "Build the blog" (`274ce36`), is everything
 the blog adds, so `git diff 8af6045 274ce36` shows exactly that. The later ones move it to 0.1.0-alpha.6 and its starter
-kit's new design, to 0.1.0-alpha.8, where the validated data is typed from the rules, and to 0.1.0-alpha.10, which adds
-`oriel ide:info` for editors.
+kit's new design, to 0.1.0-alpha.8, where the validated data is typed from the rules, to 0.1.0-alpha.10, which adds
+`oriel ide:info` for editors, and to 0.1.0-alpha.11.
 
 ## Known limitations
 
