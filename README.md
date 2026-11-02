@@ -121,7 +121,8 @@ For MySQL, `npm install mysql2`, then `DB_CONNECTION=mysql` and a `mysql://` `DB
 | Light, dark and System: an `appearance` cookie read before the first paint, in the React pages and the Live admin | `app/Http/Middleware/HandleAppearance.ts`, `resources/js/appearance.ts`, `resources/views/partials/appearance.tsx`, `resources/css/app.css` |
 | `/up` checks the database through a `DiagnosingHealth` listener | `app/Listeners/CheckDatabaseHealth.ts` |
 | Feature tests: `RefreshDatabase`, `actingAs()`, `assertInertia()`, `Notification.fake()`, `Storage.fake()`, `travelTo()`, `Live.test()` with `assertSeeText()` | `tests/Feature`, `tests/Feature/Admin` |
-| Browser stories on Node and Bun | `tests/Browser` |
+| Class names scrambled in production builds, in the React pages, the Live admin and the HTML the server sends | `vite.config.ts` |
+| Browser stories on Node and Bun, finding elements by role, label and text (so they pass on scrambled builds) | `tests/Browser` |
 | `npm run dev` and `npm run setup` | `package.json` |
 | CI: three runtimes, Postgres, the browser | `.github/workflows/ci.yml` |
 
@@ -129,7 +130,8 @@ For MySQL, `npm install mysql2`, then `DB_CONNECTION=mysql` and a `mysql://` `DB
 oriel-app@latest blog -- --inertia=react` (Oriel 0.1.0-alpha.5); the second, "Build the blog" (`274ce36`), is everything
 the blog adds, so `git diff 8af6045 274ce36` shows exactly that. The later ones move it to 0.1.0-alpha.6 and its starter
 kit's new design, to 0.1.0-alpha.8, where the validated data is typed from the rules, to 0.1.0-alpha.10, which adds
-`oriel ide:info` for editors, and to 0.1.0-alpha.11.
+`oriel ide:info` for editors, to 0.1.0-alpha.11, and to 0.1.0-alpha.12, which scrambles its class names in production
+builds.
 
 ## Known limitations
 

@@ -5,13 +5,15 @@ test('the header’s links look alike, and the one for the current page or secti
   failOnConsoleErrors(page)
   const nav = page.getByRole('navigation', { name: 'Main' })
 
+  // Alike: the same classes, whatever a production build calls them.
   await page.goto('/')
-  await expect(nav.getByRole('link', { name: 'Log in' })).toHaveClass(/\bnav-link\b/)
+  const linkClass = await nav.getByRole('link', { name: 'Log in' }).getAttribute('class')
+  expect(linkClass).toBeTruthy()
   await page.goto('/login')
   await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Log in' })).toHaveCount(0)
 
   await logIn(page, 'mira@example.com')
-  for (const name of ['Dashboard', 'Settings']) await expect(nav.getByRole('link', { name, exact: true })).toHaveClass(/\bnav-link\b/)
+  for (const name of ['Dashboard', 'Settings']) await expect(nav.getByRole('link', { name, exact: true })).toHaveAttribute('class', linkClass!)
   await expect(nav.getByRole('link', { name: 'Dashboard', exact: true })).toHaveAttribute('aria-current', 'page')
 
   // Settings is a section: each of its tabs marks it, Appearance too.

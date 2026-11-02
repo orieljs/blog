@@ -57,9 +57,10 @@ test('an author writes a post with a cover, publishes it, and readers see it ren
   await lead.getByRole('link', { name: 'Markdown, and nothing else' }).click()
   await expect(page).toHaveURL(/\/posts\/markdown-and-nothing-else$/)
   await expect(page).toHaveTitle(/^Markdown, and nothing else – /)
-  const article = page.locator('.article')
-  // A # heading sits under the post's title, which stays the page's only h1.
-  await expect(article.getByRole('heading', { level: 2, name: 'A top-level heading' })).toBeVisible()
+  // A # heading sits under the post's title, which stays the page's only h1; the post's body is the block it sits in.
+  const firstHeading = page.getByRole('heading', { level: 2, name: 'A top-level heading' })
+  await expect(firstHeading).toBeVisible()
+  const article = firstHeading.locator('xpath=..')
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
   await expect(article.getByRole('heading', { name: 'How it works' })).toBeVisible()
   await expect(article.locator('strong')).toHaveText('bold')

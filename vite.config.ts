@@ -10,6 +10,7 @@ export default defineConfig({
       // app.tsx starts the Inertia pages; admin.ts starts Live for the admin area.
       input: ['resources/css/app.css', 'resources/js/app.tsx', 'resources/js/admin.ts'],
       ssr: 'resources/js/ssr.tsx',
+      obfuscate: true,
     }),
   ],
 })
