@@ -1,9 +1,8 @@
 import { spawnSync } from 'node:child_process'
 import { join } from 'node:path'
-import { DatabaseSync } from 'node:sqlite'
 import { expect, test } from '@playwright/test'
 import { env, runtime } from './env'
-import { failOnConsoleErrors, logIn, oriel } from './support'
+import { failOnConsoleErrors, logIn, openDatabase, oriel } from './support'
 
 /**
  * Runs the queue worker until the queue is empty and returns what the log mailer wrote. The other stories keep mail in
@@ -31,7 +30,7 @@ interface Scheduled {
 test('a scheduled post that comes due is announced: its author is mailed and notified', async ({ page }) => {
   failOnConsoleErrors(page)
   // The browser tests' own database, which the server has open too (SQLite takes turns).
-  const db = new DatabaseSync(env.DB_DATABASE!)
+  const db = openDatabase()
   try {
     // The scheduled post furthest away, so a story about the next one to go live can use that one.
     const found = db

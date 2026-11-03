@@ -1,7 +1,5 @@
-import { DatabaseSync } from 'node:sqlite'
 import { expect, test } from '@playwright/test'
-import { env } from './env'
-import { failOnConsoleErrors, logIn, oriel } from './support'
+import { failOnConsoleErrors, logIn, openDatabase, oriel } from './support'
 
 test('the header takes an admin to /admin, and View site brings them back', async ({ page }) => {
   failOnConsoleErrors(page)
@@ -16,7 +14,7 @@ test('the header takes an admin to /admin, and View site brings them back', asyn
 })
 
 test('a comment the admin hides leaves the post page, and comes back with Restore', async ({ page }) => {
-  const db = new DatabaseSync(env.DB_DATABASE!)
+  const db = openDatabase()
   // The newest visible comment on a live post: the first row of the admin's list.
   const row = db
     .prepare(
@@ -49,7 +47,7 @@ test('a comment the admin hides leaves the post page, and comes back with Restor
 })
 
 test("a scheduled post's author hears it is live under the bell, and the link opens it", async ({ page }) => {
-  const db = new DatabaseSync(env.DB_DATABASE!)
+  const db = openDatabase()
   const post = db
     .prepare(
       `select posts.id, posts.title, posts.slug, users.email from posts join users on users.id = posts.user_id
@@ -85,7 +83,7 @@ test('Publish now in the editor is announced by the next posts:announce', async 
   await expect(page).toHaveURL(/\/dashboard$/)
 
   expect(oriel('posts:announce')).toMatch(/Announced \d+ posts?\./)
-  const db = new DatabaseSync(env.DB_DATABASE!)
+  const db = openDatabase()
   const announced = db.prepare(`select announced_at from posts where slug = 'announced-by-the-scheduler'`).get() as { announced_at: string | null }
   db.close()
   expect(announced.announced_at).not.toBeNull()

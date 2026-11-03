@@ -1,8 +1,7 @@
-import { DatabaseSync } from 'node:sqlite'
 import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import { env } from './env'
-import { logIn, oriel } from './support'
+import { logIn, openDatabase, oriel } from './support'
 
 /**
  * The README's screenshots, from the seeded browser database: `SCREENSHOTS=1 npx playwright test screenshots`
@@ -25,7 +24,7 @@ async function shoot(page: Page, name: string): Promise<void> {
 
 /** A live post of Mira's with a cover: the post page and the editor show it. */
 function miraPost(): { id: number; slug: string } {
-  const db = new DatabaseSync(env.DB_DATABASE!)
+  const db = openDatabase()
   const post = db
     .prepare(
       `select posts.id, posts.slug from posts join users on users.id = posts.user_id

@@ -1,9 +1,18 @@
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
 import { expect, type Page } from '@playwright/test'
 import { env, runtime } from './env'
 
 const root = join(import.meta.dirname, '..', '..')
+
+/**
+ * The browser tests' database, which the server has open too. SQLite lets one connection write at a time, and without a
+ * timeout a statement that meets the server's write (a session being saved) fails at once with "database is locked".
+ */
+export function openDatabase(): DatabaseSync {
+  return new DatabaseSync(env.DB_DATABASE!, { timeout: 5_000 })
+}
 
 /** Runs `oriel <args>` against the browser tests' database (queue:work --stop-when-empty, posts:announce, ...). */
 export function oriel(...args: string[]): string {
