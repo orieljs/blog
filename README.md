@@ -66,11 +66,11 @@ next one without a restart. In production, run `oriel queue:work`, which loads t
 
     npm test                         # Vitest on Node, SQLite in memory
     npm run test:bun                 # the same suite on Bun
-    TEST_DB_URL=postgres://user:password@127.0.0.1:5432/blog_test npm test   # on Postgres
+    TEST_DATABASE_URL=postgres://user:password@127.0.0.1:5432/blog_test npm test   # on Postgres
 
 Every route, policy, command and Live component has a feature test in `tests/Feature` that starts from an empty
-database (`RefreshDatabase`). With `TEST_DB_URL` the suite runs against that database instead (it must exist; the test
-files then run one at a time); `TEST_DB_CONNECTION=mysql` with a MySQL URL does the same on MySQL.
+database (`RefreshDatabase`). With `TEST_DATABASE_URL` the suite runs against that database instead (it must exist; the
+test files then run one at a time), and a `mysql://` address does the same on MySQL. `DB_URL` never reaches the tests.
 
 The browser stories in `tests/Browser` serve the app on its own port and SQLite file (`database/browser.sqlite`),
 seeded fresh for each run:
