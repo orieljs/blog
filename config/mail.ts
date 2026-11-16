@@ -7,6 +7,7 @@ export default {
       transport: 'smtp',
       host: env('MAIL_HOST', '127.0.0.1'),
       port: Number(env('MAIL_PORT', 2525)),
+      encryption: env('MAIL_ENCRYPTION'),
       username: env('MAIL_USERNAME'),
       password: env('MAIL_PASSWORD'),
     },

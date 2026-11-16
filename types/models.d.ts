@@ -90,6 +90,7 @@ declare module '../app/Models/User' {
       updated_at: Date | null
       is_admin: boolean
     }
+    $hidden?: 'password' | 'remember_token'
     id: number
     name: string
     email: string

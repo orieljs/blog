@@ -131,7 +131,8 @@ oriel-app@latest blog -- --inertia=react` (Oriel 0.1.0-alpha.5); the second, "Bu
 the blog adds, so `git diff 8af6045 274ce36` shows exactly that. The later ones move it to 0.1.0-alpha.6 and its starter
 kit's new design, to 0.1.0-alpha.8, where the validated data is typed from the rules, to 0.1.0-alpha.10, which adds
 `oriel ide:info` for editors, to 0.1.0-alpha.11, to 0.1.0-alpha.12, which scrambles its class names in production
-builds, and to 0.1.0-alpha.13.
+builds, to 0.1.0-alpha.13, to 0.1.0-alpha.14, which ends the other sessions on a new password, and to 0.1.0-alpha.15,
+which pins its Oriel packages to that exact version.
 
 ## Known limitations
 
