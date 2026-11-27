@@ -17,10 +17,10 @@
     "build": "vite build && vite build --ssr"
   },
   "dependencies": {
-    "@orieljs/framework": "0.1.0-alpha.15",
-    "@orieljs/inertia-client": "0.1.0-alpha.15",
-    "@orieljs/inertia-react": "0.1.0-alpha.15",
-    "@orieljs/live-client": "0.1.0-alpha.15",
+    "@orieljs/framework": "0.1.0-alpha.16",
+    "@orieljs/inertia-client": "0.1.0-alpha.16",
+    "@orieljs/inertia-react": "0.1.0-alpha.16",
+    "@orieljs/live-client": "0.1.0-alpha.16",
     "better-sqlite3": "13.0.3",
     "pg": "8.23.1",
     "react": "19.3.0",
@@ -29,7 +29,7 @@
     "tsx": "4.23.15"
   },
   "devDependencies": {
-    "@orieljs/vite": "0.1.0-alpha.15",
+    "@orieljs/vite": "0.1.0-alpha.16",
     "@playwright/test": "1.63.0",
     "@tailwindcss/vite": "4.3.3",
     "@types/node": "^24.13.6",

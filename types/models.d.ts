@@ -12,6 +12,7 @@ declare module '../app/Models/Comment' {
       updated_at: Date | null
       deleted_at: Date | null
     }
+    $self?: Comment
     id: number
     post_id: number
     user_id: number
@@ -38,6 +39,8 @@ declare module '../app/Models/Post' {
       updated_at: Date | null
       deleted_at: Date | null
     }
+    $self?: Post
+    $appends?: 'status' | 'cover_url'
     id: number
     user_id: number
     title: string
@@ -69,6 +72,7 @@ declare module '../app/Models/Tag' {
       created_at: Date | null
       updated_at: Date | null
     }
+    $self?: Tag
     id: number
     name: string
     slug: string
@@ -90,6 +94,7 @@ declare module '../app/Models/User' {
       updated_at: Date | null
       is_admin: boolean
     }
+    $self?: User
     $hidden?: 'password' | 'remember_token'
     id: number
     name: string
