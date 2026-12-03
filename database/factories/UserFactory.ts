@@ -1,4 +1,4 @@
-import { Factory, Hash, fake } from '@orieljs/framework'
+import { Factory, Hash, fake, type FactoryParents } from '@orieljs/framework'
 import { User } from '../../app/Models/User'
 
 type Attributes = Record<string, unknown>
@@ -31,8 +31,8 @@ export default class UserFactory extends Factory<User> {
   }
 
   /** Hashes the default password (the model has no hashed cast). */
-  protected override async attributesFor(overrides: Attributes, index: number): Promise<Attributes> {
-    const attributes = await super.attributesFor(overrides, index)
+  protected override async attributesFor(overrides: Attributes, index: number, parents?: FactoryParents): Promise<Attributes> {
+    const attributes = await super.attributesFor(overrides, index, parents)
     if (attributes.password === 'password') attributes.password = password ??= await Hash.make('password')
     return attributes
   }

@@ -132,8 +132,8 @@ the blog adds, so `git diff 8af6045 274ce36` shows exactly that. The later ones 
 kit's new design, to 0.1.0-alpha.8, where the validated data is typed from the rules, to 0.1.0-alpha.10, which adds
 `oriel ide:info` for editors, to 0.1.0-alpha.11, to 0.1.0-alpha.12, which scrambles its class names in production
 builds, to 0.1.0-alpha.13, to 0.1.0-alpha.14, which ends the other sessions on a new password, to 0.1.0-alpha.15,
-which pins its Oriel packages to that exact version, and to 0.1.0-alpha.16, which checks its model writes and relation
-names against its tables.
+which pins its Oriel packages to that exact version, to 0.1.0-alpha.16, which checks its model writes and relation
+names against its tables, and to 0.1.0-beta.0, the first beta, which runs its SQLite database in WAL mode.
 
 ## Known limitations
 
