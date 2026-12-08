@@ -133,8 +133,8 @@ kit's new design, to 0.1.0-alpha.8, where the validated data is typed from the r
 `oriel ide:info` for editors, to 0.1.0-alpha.11, to 0.1.0-alpha.12, which scrambles its class names in production
 builds, to 0.1.0-alpha.13, to 0.1.0-alpha.14, which ends the other sessions on a new password, to 0.1.0-alpha.15,
 which pins its Oriel packages to that exact version, to 0.1.0-alpha.16, which checks its model writes and relation
-names against its tables, to 0.1.0-beta.0, the first beta, which runs its SQLite database in WAL mode, and to
-0.1.0-beta.1, which sizes its database pool from `DB_POOL_MAX`.
+names against its tables, to 0.1.0-beta.0, the first beta, which runs its SQLite database in WAL mode, to
+0.1.0-beta.1, which sizes its database pool from `DB_POOL_MAX`, and to 0.1.0-beta.2, which raises vite and vitest.
 
 ## Known limitations
 
