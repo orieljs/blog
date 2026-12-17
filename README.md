@@ -135,8 +135,8 @@ builds, to 0.1.0-alpha.13, to 0.1.0-alpha.14, which ends the other sessions on a
 which pins its Oriel packages to that exact version, to 0.1.0-alpha.16, which checks its model writes and relation
 names against its tables, to 0.1.0-beta.0, the first beta, which runs its SQLite database in WAL mode, to
 0.1.0-beta.1, which sizes its database pool from `DB_POOL_MAX`, to 0.1.0-beta.2, which raises vite and vitest, to
-0.1.0-beta.3, whose middleware answer with an `HttpResponse`, and to 0.1.0-beta.4, whose file cache locks hold after a
-crash.
+0.1.0-beta.3, whose middleware answer with an `HttpResponse`, to 0.1.0-beta.4, whose file cache locks hold after a
+crash, and to 0.1.0-beta.5, whose commands always end.
 
 ## Known limitations
 
